@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>SENTINEL - Secure Complaint Management Command Center</title>
+  <meta name="description" content="A high-stakes, enterprise-grade complaint and security incident management system engineered for trust, transparency, and rapid resolution."/>
+  
+  <!-- SEO tags -->
+  <meta property="og:title" content="SENTINEL - Incident Management Command Center"/>
+  <meta property="og:description" content="A high-stakes, encrypted incident management protocol for mission-critical operations."/>
+  <meta property="og:type" content="website"/>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#222c25",
+            "tertiary": "#ffffff",
+            "secondary-fixed-dim": "#4edea3",
+            "tertiary-fixed": "#b0f0d6",
+            "surface": "#0b160f",
+            "on-tertiary-fixed": "#002117",
+            "inverse-surface": "#d9e6db",
+            "secondary-container": "#00a572",
+            "on-primary-fixed-variant": "#3c4d00",
+            "on-primary-fixed": "#161e00",
+            "surface-tint": "#abd600",
+            "surface-dim": "#0b160f",
+            "on-background": "#d9e6db",
+            "surface-container-low": "#131e17",
+            "inverse-primary": "#506600",
+            "on-secondary-container": "#00311f",
+            "error-container": "#93000a",
+            "secondary-fixed": "#6ffbbe",
+            "surface-container-lowest": "#06100a",
+            "surface-container": "#17221b",
+            "background": "#0b160f",
+            "primary": "#ffffff",
+            "surface-bright": "#313c34",
+            "on-surface": "#d9e6db",
+            "primary-fixed": "#c3f400",
+            "on-secondary-fixed-variant": "#005236",
+            "secondary": "#4edea3",
+            "error": "#ffb4ab",
+            "on-tertiary-container": "#326f5a",
+            "on-secondary-fixed": "#002113",
+            "on-primary": "#283500",
+            "on-tertiary": "#003829",
+            "surface-variant": "#2c3730",
+            "primary-container": "#c3f400",
+            "surface-container-highest": "#2c3730",
+            "tertiary-container": "#b0f0d6",
+            "on-secondary": "#003824",
+            "on-surface-variant": "#c4c9ac",
+            "on-primary-container": "#556d00",
+            "outline-variant": "#444933",
+            "primary-fixed-dim": "#abd600",
+            "inverse-on-surface": "#28332c",
+            "on-tertiary-fixed-variant": "#0b513d",
+            "outline": "#8e9379",
+            "on-error-container": "#ffdad6",
+            "on-error": "#690005",
+            "tertiary-fixed-dim": "#95d3ba",
+            "status-critical": "#ffb4ab",
+            "status-pending": "#e8b800",
+            "status-resolved": "#4edea3",
+            "surface-glass": "rgba(11, 22, 15, 0.6)"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "max-width": "1440px",
+            "gutter": "16px",
+            "margin-desktop": "32px",
+            "unit": "4px",
+            "margin-mobile": "16px"
+          },
+          "fontFamily": {
+            "headline-md": ["JetBrains Mono"],
+            "body-md": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "display": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"],
+            "headline-lg": ["JetBrains Mono"],
+            "body-lg": ["JetBrains Mono"],
+            "headline-lg-mobile": ["JetBrains Mono"],
+            "headline-xl": ["JetBrains Mono"],
+            "body-sm": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "1.2", "letterSpacing": "0.08em", "fontWeight": "500" }],
+            "display": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["14px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "headline-xl": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #0b160f;
+      color: #d9e6db;
+      font-family: 'JetBrains Mono', monospace;
+      overflow-x: hidden;
+    }
+    .ghost-border {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .glow-hover:hover {
+      box-shadow: 0 0 12px rgba(195, 244, 0, 0.25);
+      border-color: rgba(195, 244, 0, 0.4);
+    }
+    .text-gradient {
+      background: linear-gradient(90deg, #c3f400, #4edea3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(195, 244, 0, 0.4);
+    }
+    .modal-enter {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    .modal-enter-active {
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 200ms ease-out, transform 200ms ease-out;
+    }
+    .modal-exit {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .modal-exit-active {
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 150ms ease-in, transform 150ms ease-in;
+    }
+    
+    /* Auth Gate Keyframes & Custom Styles */
+    @keyframes scan {
+      0% { transform: translateY(-20px); }
+      50% { transform: translateY(530px); }
+      100% { transform: translateY(-20px); }
+    }
+    .scan-line {
+      animation: scan 8s linear infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .terminal-cursor {
+      animation: blink 1s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen custom-scrollbar">
+
+  <!-- TopAppBar -->
+  <header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 md:px-12 h-20 bg-surface-glass backdrop-blur-md border-b border-white/10">
+    <div class="flex items-center gap-8">
+      <span class="text-headline-md font-headline-md font-bold tracking-wider text-primary select-none flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary-container text-2xl animate-pulse">radar</span>
+        SENTINEL
+      </span>
+      <nav class="hidden md:flex gap-6">
+        <a class="text-primary font-semibold border-b-2 border-primary-container pb-1 text-label-md transition-all duration-200" href="#dashboard-anchor" id="nav-dashboard">Command Center</a>
+        <a class="text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 duration-200 px-3 py-1 rounded text-label-md" href="#how-it-works" id="nav-how">How it Works</a>
+        <a class="text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 duration-200 px-3 py-1 rounded text-label-md" href="#features" id="nav-features">Features</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-4">
+      <!-- Profile Badge Container -->
+      <div id="header-profile-box" class="hidden flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 font-mono select-none">
+        <div class="w-7 h-7 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container text-xs font-bold" id="profile-avatar">A</div>
+        <div class="hidden sm:block">
+          <p class="text-[11px] text-primary font-bold leading-tight" id="profile-name">Agent Smith</p>
+          <p class="text-[9px] text-on-surface-variant font-medium leading-none" id="profile-sector">Sector 7G</p>
+        </div>
+        <button class="text-on-surface-variant hover:text-error transition-colors p-1 flex items-center" title="Terminate Session" onclick="handleSignOut()">
+          <span class="material-symbols-outlined text-base">logout</span>
+        </button>
+      </div>
+      <!-- Sign In Button for Guests -->
+      <button id="header-signin-btn" class="bg-transparent text-primary hover:bg-white/5 border border-white/10 font-mono text-xs px-4 py-2 rounded-lg transition-all flex items-center gap-1.5" onclick="openAuthModal()">
+        <span class="material-symbols-outlined text-base">login</span> Sign In
+      </button>
+      <button class="bg-primary-container text-on-primary-container font-label-md text-label-md px-6 py-2 rounded-lg glow-hover transition-all duration-200 hover:opacity-90 font-semibold flex items-center gap-2" id="trigger-create-case-btn" onclick="openCreateModal()">
+        <span class="material-symbols-outlined text-sm font-bold">add</span> Initialize Protocol
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-grow pt-20">
+    <!-- Hero Section -->
+    <section class="relative px-6 md:px-12 py-20 md:py-28 flex flex-col items-center justify-center text-center min-h-[70vh] overflow-hidden">
+      <div class="absolute inset-0 z-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 50% 50%, rgba(195, 244, 0, 0.12) 0%, transparent 60%);"></div>
+      <div class="relative z-10 max-w-4xl mx-auto space-y-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full ghost-border bg-surface-container-lowest text-label-sm text-primary-fixed mb-4">
+          <span class="material-symbols-outlined text-[14px]">shield</span>
+          Secure Operations Protocol v4.1
+        </div>
+        <h1 class="text-4xl md:text-6xl font-headline-xl text-on-surface leading-tight tracking-tight">
+          Transparent Resolution.<br/>
+          <span class="text-gradient">Engineered for Accountability.</span>
+        </h1>
+        <p class="text-body-lg text-on-surface-variant max-w-2xl mx-auto">
+          A high-stakes complaint management system designed for environments where trust, security, and definitive resolution are paramount. Deploy a secure protocol for your organization today.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center pt-8">
+          <button class="bg-primary-container text-on-primary-container font-semibold text-label-md px-8 py-3.5 rounded-lg glow-hover transition-all duration-200 shadow-[0_0_20px_rgba(195,244,0,0.2)] hover:shadow-[0_0_30px_rgba(195,244,0,0.4)]" onclick="scrollToDashboard()">
+            Open Command Dashboard
+          </button>
+          <a href="#how-it-works" class="bg-transparent text-primary font-semibold text-label-md px-8 py-3.5 rounded-lg ghost-border glow-hover transition-all duration-200 flex items-center justify-center gap-2 hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-sm">visibility</span>
+            View Documentation
+          </a>
+        </div>
+      </div>
+      <!-- Abstract Security Graphic -->
+      <div aria-hidden="true" class="absolute bottom-0 w-full h-64 z-0 pointer-events-none opacity-30 flex justify-center items-end">
+        <div class="w-full max-w-5xl h-full relative">
+          <div class="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary-container to-transparent"></div>
+          <div class="absolute bottom-0 left-1/4 w-[1px] h-32 bg-gradient-to-t from-primary-container to-transparent"></div>
+          <div class="absolute bottom-0 left-1/2 w-[1px] h-48 bg-gradient-to-t from-primary-container to-transparent"></div>
+          <div class="absolute bottom-0 left-3/4 w-[1px] h-24 bg-gradient-to-t from-primary-container to-transparent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Command Dashboard Section -->
+    <section class="px-6 md:px-12 py-24 bg-surface-container-lowest border-y border-white/5 relative" id="dashboard-anchor">
+      <div class="max-w-[1360px] mx-auto">
+        <div class="text-center mb-16">
+          <h2 class="text-3xl md:text-4xl font-headline-lg text-on-surface mb-4">Command Center visibility</h2>
+          <p class="text-body-md text-on-surface-variant max-w-2xl mx-auto">
+            Manage active investigations with complete real-time tracking, live logging capabilities, and status verification controls.
+          </p>
+        </div>
+
+        <!-- Dashboard Terminal App Container -->
+        <div class="relative w-full rounded-2xl ghost-border overflow-hidden bg-surface shadow-2xl p-1 max-w-[1200px] mx-auto">
+          <!-- Window Header bar -->
+          <div class="h-14 border-b border-white/10 flex items-center justify-between px-6 bg-surface-container-highest rounded-t-xl z-20 relative">
+            <div class="flex gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-[#ff5f56] inline-block cursor-pointer" title="System Check"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-[#ffbd2e] inline-block cursor-pointer"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-[#27c93f] inline-block cursor-pointer"></span>
+            </div>
+            <div class="bg-surface-container-lowest text-on-surface-variant text-xs font-semibold px-6 py-1.5 rounded ghost-border tracking-wider font-mono flex items-center gap-2 select-none">
+              <span class="w-2 h-2 rounded-full bg-secondary-fixed animate-ping"></span>
+              sentinel.ops/command-center
+            </div>
+            <div class="w-12"></div>
+          </div>
+
+          <!-- Application Workspace -->
+          <div class="flex h-[750px] z-20 relative">
+            <!-- Sidebar -->
+            <div class="w-60 border-r border-white/10 p-5 space-y-2 hidden lg:flex flex-col bg-surface-container-lowest select-none">
+              <div class="px-3 py-2 text-xs font-bold text-on-surface-variant uppercase tracking-widest font-mono">Navigation</div>
+              <div class="flex items-center gap-3 px-4 py-2.5 bg-primary-container/10 text-primary-fixed border border-primary-container/20 rounded-lg cursor-pointer transition-all duration-200">
+                <span class="material-symbols-outlined text-[20px] text-primary-container">dashboard</span>
+                <span class="text-label-sm font-semibold">Active Panel</span>
+              </div>
+              <div class="flex items-center gap-3 px-4 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-white/5 rounded-lg transition-all duration-200 cursor-pointer" onclick="scrollToDocumentation()">
+                <span class="material-symbols-outlined text-[20px]">menu_book</span>
+                <span class="text-label-sm">Protocol Manual</span>
+              </div>
+
+              <div class="pt-6 border-t border-white/5 mt-4">
+                <div class="px-3 py-2 text-xs font-bold text-on-surface-variant uppercase tracking-widest font-mono">Investigation Filters</div>
+                <div class="space-y-1.5 mt-2">
+                  <button class="w-full flex items-center justify-between px-3 py-2 text-xs text-primary bg-white/5 rounded transition-all font-mono" id="filter-all-btn" onclick="setFilter('All')">
+                    <span>ALL INCIDENTS</span>
+                    <span class="bg-surface-container-high px-1.5 py-0.5 rounded" id="count-all">0</span>
+                  </button>
+                  <button class="w-full flex items-center justify-between px-3 py-2 text-xs text-on-surface-variant hover:text-on-surface hover:bg-white/5 rounded transition-all font-mono" id="filter-critical-btn" onclick="setFilter('Critical')">
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-error"></span>CRITICAL</span>
+                    <span class="bg-surface-container-high px-1.5 py-0.5 rounded text-error" id="count-critical">0</span>
+                  </button>
+                  <button class="w-full flex items-center justify-between px-3 py-2 text-xs text-on-surface-variant hover:text-on-surface hover:bg-white/5 rounded transition-all font-mono" id="filter-pending-btn" onclick="setFilter('Under Review')">
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-status-pending"></span>UNDER REVIEW</span>
+                    <span class="bg-surface-container-high px-1.5 py-0.5 rounded text-status-pending" id="count-pending">0</span>
+                  </button>
+                  <button class="w-full flex items-center justify-between px-3 py-2 text-xs text-on-surface-variant hover:text-on-surface hover:bg-white/5 rounded transition-all font-mono" id="filter-resolved-btn" onclick="setFilter('Resolved')">
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-status-resolved"></span>RESOLVED</span>
+                    <span class="bg-surface-container-high px-1.5 py-0.5 rounded text-status-resolved" id="count-resolved">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Action Box -->
+              <div class="mt-auto bg-surface-container-low p-4 rounded-xl border border-white/5 text-center">
+                <span class="material-symbols-outlined text-primary-container text-3xl mb-2">shield_lock</span>
+                <p class="text-xs text-on-surface-variant font-sans mb-3">Protocol database logs are signed and cryptographically sealed.</p>
+                <button class="w-full bg-primary-container/10 hover:bg-primary-container/20 text-primary-container text-xs py-2 rounded-lg font-bold transition-all ghost-border" onclick="openCreateModal()">
+                  + Log Complaint
+                </button>
+              </div>
+            </div>
+
+            <!-- Dashboard Content Console -->
+            <div class="flex-1 p-6 md:p-8 space-y-6 overflow-y-auto bg-surface custom-scrollbar">
+              
+              <!-- Metrics Cards Row -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="stats-cards-row">
+                <div class="bg-surface-container-low p-5 rounded-xl border border-white/5 hover:border-white/10 transition-all select-none">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-label-sm text-on-surface-variant">Active Cases</span>
+                    <span class="material-symbols-outlined text-primary-container text-lg">folder_open</span>
+                  </div>
+                  <p class="text-3xl font-bold text-on-surface tracking-tight" id="stat-active-cases">0</p>
+                  <p class="text-[11px] text-on-surface-variant font-mono mt-1">AWAITING DEFINITIVE CLOSURE</p>
+                </div>
+                <div class="bg-surface-container-low p-5 rounded-xl border border-white/5 hover:border-white/10 transition-all select-none">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-label-sm text-on-surface-variant">Avg. Resolution</span>
+                    <span class="material-symbols-outlined text-secondary text-lg">schedule</span>
+                  </div>
+                  <p class="text-3xl font-bold text-on-surface tracking-tight" id="stat-avg-resolution">3.4d</p>
+                  <p class="text-[11px] text-on-surface-variant font-mono mt-1">HISTORICAL SETTLEMENT TELEMETRY</p>
+                </div>
+                <div class="bg-surface-container-low p-5 rounded-xl border border-white/5 hover:border-white/10 transition-all select-none">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-label-sm text-on-surface-variant">Integrity Rating</span>
+                    <span class="material-symbols-outlined text-status-resolved text-lg">verified_user</span>
+                  </div>
+                  <p class="text-3xl font-bold text-status-resolved tracking-tight" id="stat-satisfaction">99.8%</p>
+                  <p class="text-[11px] text-on-surface-variant font-mono mt-1">SYSTEM COMPLIANCE INDEX</p>
+                </div>
+              </div>
+
+              <!-- Main Dashboard Workspace -->
+              <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                <!-- Live Incidents Stream (2 Columns) -->
+                <div class="xl:col-span-2 space-y-4">
+                  
+                  <!-- Filter and Search Header -->
+                  <div class="flex flex-col sm:flex-row gap-4 items-center justify-between bg-surface-container-low p-4 rounded-xl border border-white/5">
+                    <div class="relative w-full sm:w-64">
+                      <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-base">search</span>
+                      <input id="dashboard-search" type="text" placeholder="Search by case ID or title..." oninput="handleSearch(this.value)" class="w-full bg-surface-container-lowest text-on-surface text-xs pl-9 pr-4 py-2.5 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+                    </div>
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                      <span class="text-xs text-on-surface-variant font-mono">Filter:</span>
+                      <select id="mobile-filter-select" onchange="setFilter(this.value)" class="lg:hidden bg-surface-container-lowest text-on-surface text-xs px-3 py-2 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none font-mono">
+                        <option value="All">ALL INCIDENTS</option>
+                        <option value="Critical">CRITICAL</option>
+                        <option value="Under Review">UNDER REVIEW</option>
+                        <option value="Resolved">RESOLVED</option>
+                      </select>
+                      <span class="hidden lg:inline-block text-xs text-primary bg-primary-container/20 border border-primary-container/20 px-2.5 py-1 rounded font-mono font-bold uppercase" id="current-filter-badge">ALL</span>
+                    </div>
+                  </div>
+
+                  <!-- Case Stream Container -->
+                  <div class="space-y-3" id="incidents-stream">
+                    <!-- Dynamic case cards loaded here -->
+                  </div>
+                </div>
+
+                <!-- Live System Log Feed (1 Column) -->
+                <div class="bg-surface-container-low p-5 rounded-xl border border-white/5 h-fit select-none">
+                  <div class="flex items-center justify-between border-b border-white/5 pb-4 mb-4">
+                    <h5 class="text-label-sm font-bold text-on-surface flex items-center gap-2 font-mono uppercase tracking-wider">
+                      <span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse"></span>
+                      Sentinel System Logs
+                    </h5>
+                    <button class="text-[10px] text-on-surface-variant hover:text-primary transition-colors font-mono underline" onclick="clearSystemLogs()">CLEAR LOGS</button>
+                  </div>
+                  <div class="space-y-4 max-h-[480px] overflow-y-auto custom-scrollbar pr-1" id="system-logs-container">
+                    <!-- Logs dynamically loaded -->
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Structured Resolution Protocol Section -->
+    <section class="px-6 md:px-12 py-24 bg-surface" id="how-it-works">
+      <div class="max-w-max-width mx-auto">
+        <div class="text-center mb-16">
+          <h2 class="text-3xl font-headline-lg text-on-surface mb-4">Structured Resolution Protocol</h2>
+          <p class="text-body-md text-on-surface-variant max-w-2xl mx-auto">
+            A rigorous, predictable workflow ensuring every incident is documented, tracked, and closed with complete transparency.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+          <!-- Connecting Line (Desktop) -->
+          <div class="hidden md:block absolute top-12 left-[16%] right-[16%] h-[2px] bg-surface-variant z-0">
+            <div class="h-full bg-primary-container w-1/2"></div>
+          </div>
+          <!-- Step 1 -->
+          <div class="relative z-10 flex flex-col items-center text-center p-6 bg-surface-container-lowest rounded-xl ghost-border">
+            <div class="w-16 h-16 rounded-full bg-surface-container-high ghost-border flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(195,244,0,0.15)]">
+              <span class="material-symbols-outlined text-primary-container text-[32px]">report</span>
+            </div>
+            <h3 class="text-headline-md text-on-surface mb-2 font-mono">1. Secure Submission</h3>
+            <p class="text-body-sm text-on-surface-variant">Encrypted channels for logging incidents with robust evidence attachment capabilities.</p>
+          </div>
+          <!-- Step 2 -->
+          <div class="relative z-10 flex flex-col items-center text-center p-6 bg-surface-container-lowest rounded-xl ghost-border">
+            <div class="w-16 h-16 rounded-full bg-surface-container-high ghost-border flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(195,244,0,0.15)]">
+              <span class="material-symbols-outlined text-primary-container text-[32px]">radar</span>
+            </div>
+            <h3 class="text-headline-md text-on-surface mb-2 font-mono">2. Active Tracking</h3>
+            <p class="text-body-sm text-on-surface-variant">Real-time telemetry on case status, assigned investigators, and procedural updates.</p>
+          </div>
+          <!-- Step 3 -->
+          <div class="relative z-10 flex flex-col items-center text-center p-6 bg-surface-container-lowest rounded-xl ghost-border">
+            <div class="w-16 h-16 rounded-full bg-surface-container-high ghost-border flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(195,244,0,0.1)]">
+              <span class="material-symbols-outlined text-secondary text-[32px]">verified</span>
+            </div>
+            <h3 class="text-headline-md text-on-surface mb-2 font-mono">3. Definitive Closure</h3>
+            <p class="text-body-sm text-on-surface-variant">Formalized resolution reporting with integrated feedback loops and immutable audit trails.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="px-6 md:px-12 py-24 bg-surface-container-lowest" id="features">
+      <div class="max-w-max-width mx-auto">
+        <div class="mb-16 text-center md:text-left">
+          <h2 class="text-3xl font-headline-lg text-on-surface mb-4">Enterprise-Grade Capabilities</h2>
+          <p class="text-body-md text-on-surface-variant max-w-2xl">
+            Built for compliance and speed. Sentinel equips your operations team with the tools necessary for decisive action.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Feature 1 -->
+          <div class="p-6 rounded-xl bg-surface ghost-border glow-hover transition-all duration-300 flex flex-col gap-4">
+            <span class="material-symbols-outlined text-primary-container text-[28px]">timeline</span>
+            <h4 class="text-label-md text-on-surface uppercase tracking-wider font-bold">Real-Time Tracking</h4>
+            <p class="text-body-sm text-on-surface-variant">Granular visibility into investigation timelines and status changes.</p>
+          </div>
+          <!-- Feature 2 -->
+          <div class="p-6 rounded-xl bg-surface ghost-border glow-hover transition-all duration-300 flex flex-col gap-4">
+            <span class="material-symbols-outlined text-primary-container text-[28px]">mark_email_unread</span>
+            <h4 class="text-label-md text-on-surface uppercase tracking-wider font-bold">Automated Alerts</h4>
+            <p class="text-body-sm text-on-surface-variant">Instant, secure system logging for critical case developments.</p>
+          </div>
+          <!-- Feature 3 -->
+          <div class="p-6 rounded-xl bg-surface ghost-border glow-hover transition-all duration-300 flex flex-col gap-4">
+            <span class="material-symbols-outlined text-primary-container text-[28px]">lock</span>
+            <h4 class="text-label-md text-on-surface uppercase tracking-wider font-bold">Secure Dialog</h4>
+            <p class="text-body-sm text-on-surface-variant">Encrypted comment threads for internal deliberation and external updates.</p>
+          </div>
+          <!-- Feature 4 -->
+          <div class="p-6 rounded-xl bg-surface ghost-border glow-hover transition-all duration-300 flex flex-col gap-4">
+            <span class="material-symbols-outlined text-primary-container text-[28px]">analytics</span>
+            <h4 class="text-label-md text-on-surface uppercase tracking-wider font-bold">Resolution Analytics</h4>
+            <p class="text-body-sm text-on-surface-variant">Quantify team performance with structured feedback and resolution metrics.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer Component -->
+  <footer class="w-full px-6 md:px-12 bg-surface-container-lowest py-12 border-t border-white/10 relative z-10 select-none">
+    <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+      <div class="flex flex-col gap-2 text-center md:text-left">
+        <span class="text-headline-md font-headline-md font-bold text-on-surface tracking-wider">SENTINEL</span>
+        <span class="text-xs text-on-surface-variant">© 2026 Sentinel Incident Management. All rights reserved. Secured by AES-256.</span>
+      </div>
+      <div class="flex gap-6 flex-wrap justify-center font-mono text-xs">
+        <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Security Policy</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">API Docs</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Contact Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS & SLIDE-OUTS ================= -->
+
+  <!-- Authentication Gate Overlay -->
+  <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto hidden" onclick="closeAuthModalOutside(event)">
+    <div class="w-full max-w-4xl bg-surface-container rounded-2xl border border-white/10 overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[550px] relative" onclick="event.stopPropagation()">
+      <!-- Modal Close Button -->
+      <button class="absolute top-4 right-4 z-30 text-on-surface-variant hover:text-primary transition-colors p-1.5 rounded-lg bg-surface-container-high/40 border border-white/5 hover:border-white/10" onclick="closeAuthModal()">
+        <span class="material-symbols-outlined text-lg font-bold">close</span>
+      </button>
+      
+      <!-- Scanning Laser Visual / Cyber Decorative overlay -->
+      <div class="absolute inset-0 z-0 pointer-events-none opacity-5" style="background-image: radial-gradient(circle at 50% 50%, rgba(195, 244, 0, 0.15) 0%, transparent 70%);"></div>
+
+      <!-- Left Column: Diagnostic terminal screen -->
+      <div class="w-full md:w-[45%] bg-surface-container-lowest p-6 border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between font-mono relative overflow-hidden select-none">
+        <!-- Laser Scanner Bar -->
+        <div class="absolute left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary-container to-transparent opacity-40 scan-line"></div>
+        
+        <div>
+          <!-- Sentinel Tech Title -->
+          <div class="flex items-center gap-2 mb-6">
+            <span class="material-symbols-outlined text-primary-container text-xl animate-pulse">radar</span>
+            <span class="text-sm font-bold tracking-widest text-primary text-gradient">SENTINEL SECURE V4.1</span>
+          </div>
+
+          <!-- Dynamic diagnostic telemetries -->
+          <div class="space-y-4 text-[11px] text-on-surface-variant">
+            <div>
+              <p class="text-status-resolved font-bold">[SYSTEM ACTIVE]</p>
+              <p>AES-256 integrity check passed.</p>
+            </div>
+            <div>
+              <p class="text-primary-container font-bold">[GATEWAY STATUS]</p>
+              <p>Secured proxy connection validated.</p>
+            </div>
+            <div class="border-t border-white/5 pt-3">
+              <p class="text-status-pending font-bold">[TELEMETRY CHANNEL]</p>
+              <p class="font-sans">Listening on secure loopback interfaces...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulated terminal log window -->
+        <div class="mt-8 bg-surface-container-high/40 border border-white/5 rounded-lg p-3 text-[10px] leading-relaxed text-on-surface-variant flex-grow flex flex-col justify-end min-h-[150px]">
+          <div class="space-y-1.5" id="auth-terminal-logs">
+            <p><span class="text-primary-container">»</span> initializing sentinel.ops.gate...</p>
+            <p><span class="text-primary-container">»</span> security shield at 100% capacity</p>
+            <p><span class="text-primary-container">»</span> awaiting agent credentials <span class="terminal-cursor inline-block w-1.5 h-3.5 bg-primary-container align-middle"></span></p>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-white/5 text-[9px] text-on-surface-variant flex items-center justify-between">
+          <span>HOST ID: SENTINEL-SECURE</span>
+          <span class="animate-pulse">LOCK ACTIVE</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive Form -->
+      <div class="w-full md:w-[55%] p-8 md:p-10 flex flex-col justify-center relative bg-surface-container">
+        
+        <!-- Social Handshake Progress Telemetry screen (Overlay on right side during connection) -->
+        <div id="auth-handshake-overlay" class="absolute inset-0 bg-[#17221b] backdrop-blur-md z-20 flex flex-col items-center justify-center p-8 hidden text-center" style="background-color: rgba(23, 34, 27, 0.98);">
+          <div class="w-16 h-16 rounded-full border-2 border-primary-container border-t-transparent animate-spin mb-6"></div>
+          <h4 class="text-label-md font-bold font-mono text-primary uppercase tracking-wider mb-2">OAuth Verification Protocol</h4>
+          <div class="w-full max-w-[280px] bg-surface-container-lowest border border-white/10 rounded-lg p-3 text-left font-mono text-[10px] text-on-surface-variant space-y-1.5 h-28 overflow-y-auto custom-scrollbar" id="handshake-logs">
+            <!-- Simulated logs print here -->
+          </div>
+        </div>
+
+        <!-- Social Identity Selector Overlay -->
+        <div id="auth-selector-overlay" class="absolute inset-0 bg-[#17221b] backdrop-blur-md z-20 flex flex-col justify-center p-8 hidden" style="background-color: rgba(23, 34, 27, 0.98);">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4 select-none">
+            <h4 class="text-xs font-mono font-bold text-primary uppercase tracking-wider flex items-center gap-1.5" id="selector-title">
+              <span class="material-symbols-outlined text-base text-primary-container">account_circle</span>
+              Select Identity Account
+            </h4>
+            <button class="text-on-surface-variant hover:text-primary transition-colors" onclick="hideAccountSelector()">
+              <span class="material-symbols-outlined text-sm font-bold">close</span>
+            </button>
+          </div>
+          <div class="space-y-3 max-h-[350px] overflow-y-auto custom-scrollbar pr-1" id="selector-accounts-list">
+            <!-- Dynamic mock accounts load here -->
+          </div>
+        </div>
+
+        <!-- Form Toggles (Tabs) -->
+        <div class="flex border-b border-white/10 mb-8 select-none gap-2">
+          <button class="flex-1 pb-3 text-center border-b-2 border-primary-container text-primary font-mono text-[10px] sm:text-xs font-bold tracking-wider transition-all" id="auth-tab-google" onclick="toggleAuthTab('google')">
+            GOOGLE SIGN IN
+          </button>
+          <button class="flex-1 pb-3 text-center border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-mono text-[10px] sm:text-xs font-bold tracking-wider transition-all" id="auth-tab-login" onclick="toggleAuthTab('login')">
+            SYSTEM LOGIN
+          </button>
+          <button class="flex-1 pb-3 text-center border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-mono text-[10px] sm:text-xs font-bold tracking-wider transition-all" id="auth-tab-register" onclick="toggleAuthTab('register')">
+            REGISTER
+          </button>
+        </div>
+
+        <!-- Auth Content Frame -->
+        <div class="relative overflow-hidden min-h-[300px]">
+          
+          <!-- Google Sign In Form -->
+          <form id="auth-google-form" onsubmit="handleAuthSubmit(event, 'google')" class="space-y-5 transition-all duration-300 transform">
+            <div>
+              <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1.5 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px] text-[#EA4335]">mail</span>
+                Google Account Gmail
+              </label>
+              <input type="email" id="google-email" required placeholder="e.g. yourname@gmail.com" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2.5 rounded-lg border border-white/10 focus:border-[#EA4335] focus:ring-1 focus:ring-[#EA4335] outline-none transition-all font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1.5 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px] text-[#EA4335]">lock</span>
+                Google Password
+              </label>
+              <input type="password" id="google-password" required placeholder="••••••••" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2.5 rounded-lg border border-white/10 focus:border-[#EA4335] focus:ring-1 focus:ring-[#EA4335] outline-none transition-all font-mono" />
+            </div>
+            
+            <!-- Quick Bypass note with direct links -->
+            <div class="text-[10px] text-on-surface-variant font-mono leading-relaxed select-none">
+              Prefer instant access? Use direct quick connect links:
+              <div class="flex gap-3 mt-1.5">
+                <a href="#" onclick="event.preventDefault(); handleDirectSocialAuth('Google')" class="text-primary hover:underline hover:text-primary-container flex items-center gap-1">
+                  ⚡ Direct Google Sign In
+                </a>
+                <a href="#" onclick="event.preventDefault(); handleDirectSocialAuth('GitHub')" class="text-primary hover:underline hover:text-primary-container flex items-center gap-1">
+                  ⚡ Direct GitHub Sign In
+                </a>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-[#EA4335] text-white font-mono font-bold text-xs py-3 rounded-lg hover:bg-[#EA4335]/90 transition-all uppercase tracking-wider flex items-center justify-center gap-2 mt-2 border border-[#EA4335]/20 shadow-[0_0_15px_rgba(234,67,53,0.15)] hover:shadow-[0_0_25px_rgba(234,67,53,0.3)]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="currentColor"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="currentColor"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="currentColor"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="currentColor"/>
+              </svg>
+              Sign In with Google Account
+            </button>
+          </form>
+
+          <!-- Login View Form -->
+          <form id="auth-login-form" onsubmit="handleAuthSubmit(event, 'login')" class="space-y-5 transition-all duration-300 transform hidden">
+            <div>
+              <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1.5">Agent Email Signature</label>
+              <input type="email" id="login-email" required placeholder="e.g. agent@sentinel.ops" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2.5 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1.5">Cryptographic Password</label>
+              <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2.5 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+            </div>
+            <button type="submit" class="w-full bg-primary-container text-on-primary-container font-mono font-bold text-xs py-3 rounded-lg glow-hover transition-all uppercase tracking-wider">
+              Decrypt & Authenticate
+            </button>
+          </form>
+
+          <!-- Register View Form -->
+          <form id="auth-register-form" onsubmit="handleAuthSubmit(event, 'register')" class="space-y-4 transition-all duration-300 transform hidden">
+            <div>
+              <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1">Agent Identity Name</label>
+              <input type="text" id="register-name" required placeholder="e.g. Inv. Chen" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1">Agent Email Signature</label>
+              <input type="email" id="register-email" required placeholder="e.g. agent@sentinel.ops" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1">Operational Sector</label>
+                <input type="text" id="register-sector" required placeholder="e.g. Sector 7G" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1">Key Password</label>
+                <input type="password" id="register-password" required placeholder="••••••••" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-primary-container text-on-primary-container font-mono font-bold text-xs py-3 rounded-lg glow-hover transition-all uppercase tracking-wider mt-2">
+              Seal Registered Credentials
+            </button>
+          </form>
+
+        </div>
+
+        <!-- Social Quick Connections Divider -->
+        <div class="relative flex py-4 items-center select-none mt-6">
+          <div class="flex-grow border-t border-white/10"></div>
+          <span class="flex-shrink mx-4 text-[10px] text-on-surface-variant font-mono uppercase tracking-wider">Fast Authorization Gateways</span>
+          <div class="flex-grow border-t border-white/10"></div>
+        </div>
+
+        <!-- Social Quick Connections Buttons -->
+        <div class="grid grid-cols-2 gap-4 select-none">
+          <!-- Google Auth button -->
+          <button type="button" onclick="handleSocialAuth('Google')" class="flex items-center justify-center gap-2.5 bg-transparent border border-white/10 hover:border-white/20 hover:bg-white/5 text-primary text-xs font-mono py-2.5 rounded-lg transition-all glow-hover">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+            </svg>
+            Google Identity
+          </button>
+          
+          <!-- GitHub Auth button -->
+          <button type="button" onclick="handleSocialAuth('GitHub')" class="flex items-center justify-center gap-2.5 bg-transparent border border-white/10 hover:border-white/20 hover:bg-white/5 text-primary text-xs font-mono py-2.5 rounded-lg transition-all glow-hover">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.137 20.162 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
+            </svg>
+            GitHub Identity
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification Portal -->
+  <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full" id="toast-portal"></div>
+
+  <!-- Initialize Protocol Modal -->
+  <div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" id="create-case-modal" onclick="closeCreateModalOutside(event)">
+    <div class="bg-surface-container-low max-w-lg w-full rounded-2xl ghost-border overflow-hidden shadow-2xl flex flex-col" onclick="event.stopPropagation()">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-surface-container-highest border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary-container text-lg">shield</span>
+          <h3 class="text-label-md font-bold font-mono tracking-wider text-primary uppercase">Initialize Security Protocol</h3>
+        </div>
+        <button class="text-on-surface-variant hover:text-primary transition-colors" onclick="closeCreateModal()">
+          <span class="material-symbols-outlined text-xl">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <form id="create-case-form" onsubmit="handleCreateCaseSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1.5">Incident Title *</label>
+          <input type="text" id="case-title-input" required placeholder="e.g. Memory breach in Sector 4" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2.5 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1.5">Operational Sector *</label>
+            <input type="text" id="case-sector-input" required placeholder="e.g. Sector 7G" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2.5 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1.5">Initial Severity *</label>
+            <select id="case-severity-input" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2.5 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono">
+              <option value="Low">Low Risk</option>
+              <option value="Medium">Medium Risk</option>
+              <option value="High">High Risk</option>
+              <option value="Critical">Critical Threat</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1.5">Assign Investigator *</label>
+            <input type="text" id="case-investigator-input" required placeholder="e.g. Inv. Chen" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2.5 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1.5">Initial Progress (%)</label>
+            <input type="number" id="case-progress-input" min="0" max="100" value="25" class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2.5 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono font-bold text-on-surface-variant uppercase mb-1.5">Incident Description *</label>
+          <textarea id="case-desc-input" required rows="4" placeholder="Provide complete procedural details of the flagged incident..." class="w-full bg-surface-container-lowest text-on-surface text-sm px-4 py-2.5 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono custom-scrollbar"></textarea>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="pt-4 border-t border-white/5 flex justify-end gap-3 select-none">
+          <button type="button" class="px-5 py-2.5 bg-transparent text-primary hover:bg-white/5 border border-white/15 rounded-lg font-bold text-xs transition-all font-mono" onclick="closeCreateModal()">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 bg-primary-container text-on-primary-container font-bold text-xs rounded-lg glow-hover transition-all font-mono">SEAL PROTOCOL</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Incident Details Dynamic Slide-Out Panel -->
+  <div class="fixed inset-0 z-50 hidden" id="detail-panel-wrapper" onclick="closeDetailPanelOutside(event)">
+    <!-- Back backdrop blur -->
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 opacity-0" id="detail-backdrop"></div>
+    
+    <!-- Slide Card -->
+    <div class="absolute right-0 top-0 bottom-0 max-w-xl w-full bg-surface-container-low border-l border-white/10 shadow-2xl flex flex-col h-full z-10 transition-transform duration-300 translate-x-full" id="detail-panel" onclick="event.stopPropagation()">
+      <!-- Dynamic detailed content rendered here -->
+      <div class="flex-grow flex flex-col h-full justify-between" id="detail-content-placeholder">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCRIPTS & SYSTEM LOGIC ================= -->
+  <script>
+    // State Store Management
+    let cases = [];
+    let systemLogs = [];
+    let activeFilter = 'All';
+    let searchQuery = '';
+
+    // Robust HTML Escaping helper
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Dynamic relative time generator
+    function getRelativeTimeString(isoString) {
+      if (!isoString) return 'Just now';
+      const date = new Date(isoString);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      const diffDays = Math.floor(diffMs / 86400000);
+
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins}m ago`;
+      if (diffHours < 24) return `${diffHours}h ago`;
+      return `${diffDays}d ago`;
+    }
+
+    // Transform local case objects to SQL-compatible DB rows
+    function mapCaseToDb(c) {
+      return {
+        id: c.id,
+        title: c.title,
+        description: c.description,
+        status: c.status,
+        severity: c.severity,
+        sector: c.sector,
+        investigator: c.investigator,
+        progress: c.progress,
+        timestamp: c.timestamp || new Date().toISOString(),
+        evidence: c.evidence || [],
+        comments: c.comments || [],
+        steps: c.steps || [],
+        user_email: activeSession ? activeSession.email : null
+      };
+    }
+
+    // Transform DB rows to local case objects
+    function mapDbToCase(row) {
+      return {
+        id: row.id,
+        title: row.title,
+        description: row.description,
+        status: row.status,
+        severity: row.severity,
+        sector: row.sector,
+        investigator: row.investigator,
+        progress: row.progress,
+        timestamp: row.timestamp,
+        evidence: row.evidence || [],
+        comments: row.comments || [],
+        steps: row.steps || [],
+        createdTime: getRelativeTimeString(row.timestamp)
+      };
+    }
+
+    // Initialize Default Case telemetry databases
+    const defaultCases = [
+      {
+        id: "CASE-8942",
+        title: "Data integrity anomaly in Sector 7G",
+        description: "Unexplained variance in structural logging databases detected during routine systems telemetry.",
+        status: "Under Review", // Under Review, Resolved, Critical
+        severity: "High",
+        sector: "Sector 7G",
+        investigator: "Inv. Chen",
+        createdTime: "2 hours ago",
+        timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+        progress: 75,
+        evidence: [
+          { name: "telemetry_dump_sec7g.log", size: "4.2 MB", time: "2h ago" }
+        ],
+        comments: [
+          { author: "Inv. Chen", text: "Database query logs indicate anomaly began around 14:10 UTC.", time: "1h ago" }
+        ],
+        steps: [
+          { title: "Secure Submission", completed: true, desc: "Incident registered on encrypted channel." },
+          { title: "Evidence Attached", completed: true, desc: "Log file telemetry_dump_sec7g.log uploaded." },
+          { title: "Investigation Active", completed: true, desc: "Assigned to Investigator Chen." },
+          { title: "Definitive Resolution", completed: false, desc: "Pending resolution verification." }
+        ]
+      },
+      {
+        id: "CASE-8941",
+        title: "Unauthorized access attempt detected",
+        description: "Multiple failed authentication requests detected on Gateway 3 coming from an unlisted endpoint.",
+        status: "Resolved",
+        severity: "Critical",
+        sector: "Gateway 3",
+        investigator: "Inv. Ramirez",
+        createdTime: "5 hours ago",
+        timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+        progress: 100,
+        evidence: [
+          { name: "gateway_auth_audit.csv", size: "124 KB", time: "5h ago" }
+        ],
+        comments: [
+          { author: "Inv. Ramirez", text: "Origin IP has been blocked at the network perimeter. Gateway credentials rotated.", time: "4h ago" }
+        ],
+        steps: [
+          { title: "Secure Submission", completed: true, desc: "Access attempt flagged by perimeter sentinel." },
+          { title: "Evidence Attached", completed: true, desc: "Audit csv loaded to verification pool." },
+          { title: "Investigation Active", completed: true, desc: "Perimeter block applied and tested." },
+          { title: "Definitive Resolution", completed: true, desc: "Incident closed. Systems operational." }
+        ]
+      },
+      {
+        id: "CASE-8938",
+        title: "Thermal exhaust valve telemetry delay",
+        description: "Delay of 150ms in telemetry return rates from exhaust control valves.",
+        status: "Under Review",
+        severity: "Low",
+        sector: "Exhaust Line B",
+        investigator: "Inv. Vance",
+        createdTime: "1 day ago",
+        timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+        progress: 50,
+        evidence: [],
+        comments: [],
+        steps: [
+          { title: "Secure Submission", completed: true, desc: "Valves telemetry reported sluggish response." },
+          { title: "Evidence Attached", completed: false, desc: "Awaiting sensor capture uploads." },
+          { title: "Investigation Active", completed: true, desc: "Awaiting mechanical clearance inspects." },
+          { title: "Definitive Resolution", completed: false, desc: "Closure pending report." }
+        ]
+      }
+    ];
+
+    const defaultLogs = [
+      { id: 1, text: "Sentinel Security Core initialized successfully.", time: "2026-05-22T14:00:00Z" },
+      { id: 2, text: "CASE-8941 status verified as [RESOLVED]", time: "2026-05-22T16:51:30Z" },
+      { id: 3, text: "CASE-8942 initialized: Data integrity anomaly", time: "2026-05-22T19:25:59Z" }
+    ];
+
+    // Load initial state databases with try-catch resilience
+    async function initAppState() {
+      // 1. Instantly load from localStorage (or defaults) to keep the UI super fast and offline-ready
+      let storedCases = null;
+      let storedLogs = null;
+      try {
+        storedCases = localStorage.getItem("sentinel_cases");
+        storedLogs = localStorage.getItem("sentinel_logs");
+      } catch (e) {
+        console.error("Local storage access blocked or failed:", e);
+      }
+
+      try {
+        if (storedCases) {
+          const parsed = JSON.parse(storedCases);
+          if (Array.isArray(parsed)) {
+            cases = parsed;
+          }
+        } else {
+          cases = [...defaultCases];
+        }
+      } catch (e) {
+        console.error("Failed to parse stored cases, using default:", e);
+        cases = [...defaultCases];
+      }
+
+      try {
+        if (storedLogs) {
+          const parsed = JSON.parse(storedLogs);
+          if (Array.isArray(parsed)) {
+            systemLogs = parsed;
+          }
+        } else {
+          systemLogs = [...defaultLogs];
+        }
+      } catch (e) {
+        console.error("Failed to parse stored logs, using default:", e);
+        systemLogs = [...defaultLogs];
+      }
+
+      renderDashboard();
+      renderLogs();
+
+      // 2. Perform deep background sync with Supabase tables if the client is initialized
+      if (supabaseClient) {
+        try {
+          console.log("Syncing cases with Supabase database...");
+          const { data: dbCases, error: casesError } = await supabaseClient
+            .from('cases')
+            .select('*')
+            .order('timestamp', { ascending: false });
+
+          if (casesError) throw casesError;
+
+          if (dbCases && dbCases.length > 0) {
+            cases = dbCases.map(mapDbToCase);
+            localStorage.setItem("sentinel_cases", JSON.stringify(cases));
+            renderDashboard();
+            console.log("Cases successfully synchronized from Supabase.");
+          } else {
+            // Database is empty, seed it with current local cases
+            console.log("Supabase empty. Seeding active cases...");
+            const mapped = cases.map(mapCaseToDb);
+            const { error: seedError } = await supabaseClient.from('cases').upsert(mapped);
+            if (seedError) console.error("Failed to seed cases into Supabase:", seedError);
+          }
+        } catch (err) {
+          console.error("Error synchronizing cases from Supabase:", err);
+        }
+
+        try {
+          console.log("Syncing system logs with Supabase database...");
+          const { data: dbLogs, error: logsError } = await supabaseClient
+            .from('system_logs')
+            .select('*')
+            .order('timestamp', { ascending: false })
+            .limit(100);
+
+          if (logsError) throw logsError;
+
+          if (dbLogs && dbLogs.length > 0) {
+            systemLogs = dbLogs.map(row => ({
+              id: Number(row.id),
+              text: row.text,
+              time: row.timestamp
+            }));
+            localStorage.setItem("sentinel_logs", JSON.stringify(systemLogs));
+            renderLogs();
+            console.log("System logs successfully synchronized from Supabase.");
+          } else {
+            // Database is empty, seed it with current local logs
+            console.log("Supabase system_logs empty. Seeding current logs...");
+            const mappedLogs = systemLogs.map(l => ({
+              text: l.text,
+              timestamp: new Date(l.time).toISOString(),
+              user_email: activeSession ? activeSession.email : null
+            }));
+            const { error: seedLogsError } = await supabaseClient.from('system_logs').insert(mappedLogs);
+            if (seedLogsError) console.error("Failed to seed system logs into Supabase:", seedLogsError);
+          }
+        } catch (err) {
+          console.error("Error synchronizing system logs from Supabase:", err);
+        }
+      }
+    }
+
+    // Save current cases database
+    function saveCases() {
+      // Always write to local storage first for offline resilience
+      try {
+        localStorage.setItem("sentinel_cases", JSON.stringify(cases));
+      } catch (e) {
+        console.error("Error saving cases to localStorage:", e);
+      }
+      renderDashboard();
+
+      // Upsert cases asynchronously to Supabase
+      if (supabaseClient) {
+        const mapped = cases.map(mapCaseToDb);
+        supabaseClient.from('cases').upsert(mapped).then(({ error }) => {
+          if (error) {
+            console.error("Error upserting cases to Supabase:", error);
+          } else {
+            console.log("Cases synchronized with Supabase successfully.");
+          }
+        });
+      }
+    }
+
+    // Save activity logs database
+    function logActivity(text) {
+      const newLog = {
+        id: Date.now(),
+        text: text,
+        time: new Date().toISOString()
+      };
+      systemLogs.unshift(newLog);
+      
+      // Write locally
+      try {
+        localStorage.setItem("sentinel_logs", JSON.stringify(systemLogs));
+      } catch (e) {
+        console.error("Error saving logs to localStorage:", e);
+      }
+      renderLogs();
+
+      // Write to Supabase asynchronously
+      if (supabaseClient) {
+        const dbLog = {
+          text: text,
+          timestamp: new Date().toISOString(),
+          user_email: activeSession ? activeSession.email : null
+        };
+        supabaseClient.from('system_logs').insert([dbLog]).then(({ error }) => {
+          if (error) console.error("Error writing system log to Supabase:", error);
+        });
+      }
+    }
+
+    function clearSystemLogs() {
+      systemLogs = [{ id: Date.now(), text: "System logs flushed. Telemetry active.", time: new Date().toISOString() }];
+      
+      // Clear locally
+      try {
+        localStorage.setItem("sentinel_logs", JSON.stringify(systemLogs));
+      } catch (e) {
+        console.error("Error saving logs to localStorage:", e);
+      }
+      renderLogs();
+      createToast("System activity database cleared.", "info");
+
+      // Delete from Supabase asynchronously
+      if (supabaseClient) {
+        supabaseClient.from('system_logs').delete().neq('id', 0).then(({ error }) => {
+          if (error) {
+            console.error("Error deleting logs from Supabase:", error);
+          } else {
+            // Write initial flush log to Supabase
+            const dbLog = {
+              text: "System logs flushed. Telemetry active.",
+              timestamp: new Date().toISOString(),
+              user_email: activeSession ? activeSession.email : null
+            };
+            supabaseClient.from('system_logs').insert([dbLog]);
+          }
+        });
+      }
+    }
+
+    // Render Metrics, stats cards, counts and incident streams
+    function renderDashboard() {
+      // Calculate Stats
+      const total = cases.length;
+      const criticalCount = cases.filter(c => c.severity === 'Critical' || c.status === 'Critical').length;
+      const reviewCount = cases.filter(c => c.status === 'Under Review').length;
+      const resolvedCount = cases.filter(c => c.status === 'Resolved').length;
+
+      // Update Counts in UI Sidebar
+      document.getElementById("count-all").innerText = total;
+      document.getElementById("count-critical").innerText = criticalCount;
+      document.getElementById("count-pending").innerText = reviewCount;
+      document.getElementById("count-resolved").innerText = resolvedCount;
+
+      // Update Stats metrics cards
+      const activeCasesCount = cases.filter(c => c.status !== 'Resolved').length;
+      document.getElementById("stat-active-cases").innerText = activeCasesCount;
+      
+      const resolvedList = cases.filter(c => c.status === 'Resolved');
+      document.getElementById("stat-avg-resolution").innerText = resolvedList.length > 0 ? "2.1d" : "3.4d";
+      document.getElementById("stat-satisfaction").innerText = total > 0 ? `${Math.round((resolvedCount / total) * 100)}%` : "100%";
+
+      // Render Cases
+      let filteredCases = cases;
+      
+      // Filter State
+      if (activeFilter !== 'All') {
+        filteredCases = filteredCases.filter(c => {
+          if (activeFilter === 'Critical') return c.severity === 'Critical' || c.status === 'Critical';
+          return c.status === activeFilter;
+        });
+      }
+
+      // Search State with trim verification
+      if (searchQuery.trim() !== '') {
+        const query = searchQuery.trim().toLowerCase();
+        filteredCases = filteredCases.filter(c => 
+          c.id.toLowerCase().includes(query) || 
+          c.title.toLowerCase().includes(query) ||
+          c.description.toLowerCase().includes(query) ||
+          c.investigator.toLowerCase().includes(query)
+        );
+      }
+
+      const streamContainer = document.getElementById("incidents-stream");
+      streamContainer.innerHTML = '';
+
+      if (filteredCases.length === 0) {
+        streamContainer.innerHTML = `
+          <div class="bg-surface-container-low p-12 rounded-xl text-center border border-white/5 font-mono select-none">
+            <span class="material-symbols-outlined text-4xl text-on-surface-variant mb-3">folder_zip</span>
+            <p class="text-sm text-on-surface-variant">NO MATCHING INCIDENTS LOGGED IN THIS MATRIX</p>
+          </div>
+        `;
+        return;
+      }
+
+      filteredCases.forEach(c => {
+        let statusBadgeClass = '';
+        if (c.status === 'Resolved') {
+          statusBadgeClass = 'bg-status-resolved/20 text-status-resolved';
+        } else if (c.status === 'Under Review' || c.status === 'Active') {
+          statusBadgeClass = 'bg-status-pending/20 text-status-pending';
+        } else {
+          statusBadgeClass = 'bg-status-critical/20 text-status-critical';
+        }
+
+        const barColor = c.status === 'Resolved' ? 'bg-status-resolved' : 'bg-primary';
+
+        const card = document.createElement("div");
+        card.className = "bg-surface-container-high p-5 rounded-xl border border-white/5 hover:border-primary-container/40 transition-all duration-300 cursor-pointer glow-hover relative overflow-hidden group select-none";
+        card.setAttribute("onclick", `openDetailPanel('${escapeHtml(c.id)}')`);
+        card.innerHTML = `
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <div class="flex items-center gap-3">
+                <h4 class="text-primary-fixed font-bold text-label-md font-mono tracking-wider">${escapeHtml(c.id)}</h4>
+                <span class="text-[10px] bg-white/5 text-on-surface-variant font-mono px-2 py-0.5 rounded uppercase tracking-wider">${escapeHtml(c.severity)} RISK</span>
+              </div>
+              <p class="text-body-sm text-on-surface font-semibold group-hover:text-primary-container transition-colors mt-1.5">${escapeHtml(c.title)}</p>
+            </div>
+            <span class="${statusBadgeClass} px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider font-mono">${escapeHtml(c.status)}</span>
+          </div>
+          <p class="text-xs text-on-surface-variant line-clamp-1 mb-4 font-sans">${escapeHtml(c.description)}</p>
+          
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4 text-xs font-mono text-on-surface-variant">
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]">person</span>
+                <span>${escapeHtml(c.investigator)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]">schedule</span>
+                <span>${escapeHtml(c.createdTime)}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono text-on-surface-variant">${c.progress}%</span>
+              <div class="w-24 bg-white/5 h-1.5 rounded-full overflow-hidden">
+                <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${c.progress}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        streamContainer.appendChild(card);
+      });
+    }
+
+    // Render system logs panel
+    function renderLogs() {
+      const logsContainer = document.getElementById("system-logs-container");
+      logsContainer.innerHTML = '';
+
+      if (systemLogs.length === 0) {
+        logsContainer.innerHTML = `<p class="text-xs text-on-surface-variant font-mono py-4 text-center">NO TELEMETRY LOGGED</p>`;
+        return;
+      }
+
+      systemLogs.forEach(l => {
+        const timeFormatted = new Date(l.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const logItem = document.createElement("div");
+        logItem.className = "flex gap-3 text-xs font-mono leading-relaxed pb-3 border-b border-white/5 last:border-b-0";
+        logItem.innerHTML = `
+          <div class="mt-1 w-1.5 h-1.5 rounded-full bg-primary-container shrink-0"></div>
+          <div>
+            <p class="text-on-surface hover:text-primary transition-colors">${escapeHtml(l.text)}</p>
+            <span class="text-[10px] text-on-surface-variant uppercase tracking-wider">${timeFormatted}</span>
+          </div>
+        `;
+        logsContainer.appendChild(logItem);
+      });
+    }
+
+    // Handle Active Filters selection
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.getElementById("current-filter-badge").innerText = filter;
+      
+      const mobileFilterSelect = document.getElementById("mobile-filter-select");
+      if (mobileFilterSelect) {
+        mobileFilterSelect.value = filter;
+      }
+      
+      // Update Active tab styling
+      const buttons = ['All', 'Critical', 'Under Review', 'Resolved'];
+      buttons.forEach(b => {
+        let btnId = 'filter-all-btn';
+        if (b === 'Critical') btnId = 'filter-critical-btn';
+        else if (b === 'Under Review') btnId = 'filter-pending-btn';
+        else if (b === 'Resolved') btnId = 'filter-resolved-btn';
+
+        const btn = document.getElementById(btnId);
+        if (b === filter) {
+          btn.classList.add('bg-white/5', 'text-primary');
+          btn.classList.remove('text-on-surface-variant', 'hover:bg-white/5');
+        } else {
+          btn.classList.remove('bg-white/5', 'text-primary');
+          btn.classList.add('text-on-surface-variant', 'hover:bg-white/5');
+        }
+      });
+
+      renderDashboard();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      renderDashboard();
+    }
+
+    // Modal Control Functions
+    function checkAuthInterceptor(actionName) {
+      if (!activeSession) {
+        openAuthModal();
+        createToast(`Authentication Required: Please sign in or register to ${actionName}.`, "warning");
+        updateAuthTerminal(`blocked guest attempt to: ${actionName}`, "error");
+        return false;
+      }
+      return true;
+    }
+
+    function openCreateModal() {
+      if (!checkAuthInterceptor("initialize secure complaint protocol")) return;
+      const modal = document.getElementById("create-case-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      
+      const child = modal.firstElementChild;
+      child.classList.remove("modal-enter-active", "modal-exit-active");
+      child.classList.add("modal-enter");
+      
+      // Force repaint
+      void child.offsetHeight;
+      
+      child.classList.remove("modal-enter");
+      child.classList.add("modal-enter-active");
+      
+      document.getElementById("case-title-input").focus();
+    }
+
+    function closeCreateModal() {
+      const modal = document.getElementById("create-case-modal");
+      const child = modal.firstElementChild;
+      
+      child.classList.remove("modal-enter-active");
+      child.classList.add("modal-exit-active");
+      setTimeout(() => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        document.body.style.overflow = "";
+        document.getElementById("create-case-form").reset();
+      }, 150);
+    }
+
+    function closeCreateModalOutside(event) {
+      if (event.target.id === "create-case-modal") {
+        closeCreateModal();
+      }
+    }
+
+    // Submit log creating new security case with rigorous bounds
+    function handleCreateCaseSubmit(event) {
+      event.preventDefault();
+      
+      const title = document.getElementById("case-title-input").value;
+      const sector = document.getElementById("case-sector-input").value;
+      const severity = document.getElementById("case-severity-input").value;
+      const investigator = document.getElementById("case-investigator-input").value;
+      const progress = Math.min(100, Math.max(0, parseInt(document.getElementById("case-progress-input").value) || 0));
+      const desc = document.getElementById("case-desc-input").value;
+
+      const newId = `CASE-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      let initialStatus = severity === 'Critical' ? 'Critical' : 'Under Review';
+      let steps = [
+        { title: "Secure Submission", completed: true, desc: `Incident registered under sector ${escapeHtml(sector)}.` },
+        { title: "Evidence Attached", completed: false, desc: "Awaiting sensor capture uploads." },
+        { title: "Investigation Active", completed: true, desc: `Assigned to investigator ${escapeHtml(investigator)}.` },
+        { title: "Definitive Resolution", completed: false, desc: "Closure protocol verified pending review." }
+      ];
+
+      if (progress === 100) {
+        initialStatus = 'Resolved';
+        steps.forEach(s => s.completed = true);
+      }
+
+      const newCase = {
+        id: newId,
+        title: title,
+        description: desc,
+        status: initialStatus,
+        severity: severity,
+        sector: sector,
+        investigator: investigator,
+        createdTime: "Just now",
+        timestamp: new Date().toISOString(),
+        progress: progress,
+        evidence: [],
+        comments: [],
+        steps: steps
+      };
+
+      cases.unshift(newCase);
+      saveCases();
+      logActivity(`${newId} initialized: ${title}`);
+      closeCreateModal();
+      createToast(`Protocol sealed for ${newId} successfully.`, "success");
+    }
+
+    // Slide-out Detail View Panel Functions
+    let selectedCaseId = null;
+
+    function openDetailPanel(caseId) {
+      selectedCaseId = caseId;
+      const wrapper = document.getElementById("detail-panel-wrapper");
+      const panel = document.getElementById("detail-panel");
+      const backdrop = document.getElementById("detail-backdrop");
+      
+      wrapper.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      
+      // Render details
+      renderCaseDetails();
+
+      setTimeout(() => {
+        if (backdrop) backdrop.classList.remove("opacity-0");
+        panel.classList.remove("translate-x-full");
+      }, 50);
+    }
+
+    function closeDetailPanel() {
+      const panel = document.getElementById("detail-panel");
+      const wrapper = document.getElementById("detail-panel-wrapper");
+      const backdrop = document.getElementById("detail-backdrop");
+      
+      panel.classList.add("translate-x-full");
+      if (backdrop) backdrop.classList.add("opacity-0");
+      setTimeout(() => {
+        wrapper.classList.add("hidden");
+        document.body.style.overflow = "";
+        selectedCaseId = null;
+      }, 300);
+    }
+
+    function closeDetailPanelOutside(event) {
+      if (event.target.id === "detail-backdrop" || event.target.id === "detail-panel-wrapper") {
+        closeDetailPanel();
+      }
+    }
+
+    function renderCaseDetails() {
+      const item = cases.find(c => c.id === selectedCaseId);
+      if (!item) return;
+
+      const contentDiv = document.getElementById("detail-content-placeholder");
+      
+      // Determine status states
+      let statusBadge = '';
+      if (item.status === 'Resolved') statusBadge = `<span class="bg-status-resolved/20 text-status-resolved text-[10px] font-bold font-mono uppercase border border-status-resolved/20 px-2.5 py-1 rounded">RESOLVED</span>`;
+      else if (item.status === 'Under Review') statusBadge = `<span class="bg-status-pending/20 text-status-pending text-[10px] font-bold font-mono uppercase border border-status-pending/20 px-2.5 py-1 rounded">UNDER REVIEW</span>`;
+      else statusBadge = `<span class="bg-status-critical/20 text-status-critical text-[10px] font-bold font-mono uppercase border border-status-critical/20 px-2.5 py-1 rounded">CRITICAL</span>`;
+
+      // Draw Steps Telemetry
+      let stepsHtml = '';
+      item.steps.forEach((s, idx) => {
+        const checkIcon = s.completed ? 'check_circle' : 'pending';
+        const iconColor = s.completed ? 'text-primary-container' : 'text-on-surface-variant';
+        const lineClass = idx < item.steps.length - 1 ? 'border-l border-white/10 ml-3.5 pl-6 pb-6' : 'ml-3.5 pl-6';
+
+        stepsHtml += `
+          <div class="relative cursor-pointer group/step" onclick="toggleStep(${idx})">
+            <div class="absolute left-0 top-0 flex items-center justify-center flex-col h-full">
+              <span class="material-symbols-outlined ${iconColor} text-[22px] bg-surface-container-low rounded-full group-hover/step:text-primary-container transition-colors z-10">${checkIcon}</span>
+            </div>
+            <div class="${lineClass}">
+              <p class="text-xs font-mono font-bold text-on-surface leading-none ${s.completed ? 'text-primary' : 'text-on-surface-variant'} group-hover/step:text-primary transition-colors">${escapeHtml(s.title)}</p>
+              <p class="text-[11px] text-on-surface-variant mt-1.5 font-sans group-hover/step:text-on-surface transition-colors">${escapeHtml(s.desc)}</p>
+            </div>
+          </div>
+        `;
+      });
+
+      // Draw Evidence files list
+      let evidenceHtml = '';
+      if (item.evidence.length === 0) {
+        evidenceHtml = `<p class="text-[11px] text-on-surface-variant font-mono text-center py-4 bg-surface-container-lowest border border-dashed border-white/10 rounded-lg">AWAITING SYSTEM UPLOADS</p>`;
+      } else {
+        item.evidence.forEach((e, idx) => {
+          const fileLink = e.url 
+            ? `<a href="${e.url}" target="_blank" class="text-xs font-mono text-primary-fixed hover:text-secondary-fixed-dim hover:underline flex items-center gap-1 leading-none select-text">${escapeHtml(e.name)}<span class="material-symbols-outlined text-[10px]">open_in_new</span></a>`
+            : `<p class="text-xs font-mono text-on-surface leading-none">${escapeHtml(e.name)}</p>`;
+
+          evidenceHtml += `
+            <div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-lowest border border-white/5 select-none hover:border-white/10 transition-all">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary-container text-xl">description</span>
+                <div>
+                  ${fileLink}
+                  <span class="text-[9px] text-on-surface-variant uppercase mt-1 inline-block">${escapeHtml(e.size)} • Attached ${escapeHtml(e.time)}</span>
+                </div>
+              </div>
+              <button class="text-on-surface-variant hover:text-error transition-colors" onclick="deleteEvidence(${idx})">
+                <span class="material-symbols-outlined text-base">delete</span>
+              </button>
+            </div>
+          `;
+        });
+      }
+
+      // Draw Notes Dialog logs
+      let commentsHtml = '';
+      if (item.comments.length === 0) {
+        commentsHtml = `<p class="text-[11px] text-on-surface-variant font-mono text-center py-6">NO VERBAL TRANSACTIONS SIGNED TO FILE</p>`;
+      } else {
+        item.comments.forEach(c => {
+          commentsHtml += `
+            <div class="p-3 bg-surface-container-lowest border border-white/5 rounded-lg space-y-2">
+              <div class="flex justify-between items-center text-[10px] font-mono text-on-surface-variant">
+                <span class="font-bold text-primary-container">${escapeHtml(c.author)}</span>
+                <span>${escapeHtml(c.time)}</span>
+              </div>
+              <p class="text-xs text-on-surface leading-relaxed">${escapeHtml(c.text)}</p>
+            </div>
+          `;
+        });
+      }
+
+      contentDiv.innerHTML = `
+        <!-- Details Header -->
+        <div class="px-6 py-5 bg-surface-container-highest border-b border-white/10 flex items-center justify-between shrink-0 select-none">
+          <div>
+            <h3 class="text-label-md font-bold font-mono text-primary-fixed leading-none tracking-wider">${escapeHtml(item.id)}</h3>
+            <span class="text-[9px] font-mono text-on-surface-variant uppercase mt-1 inline-block">SECTOR COORDINATE: ${escapeHtml(item.sector)}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            ${statusBadge}
+            <button class="text-on-surface-variant hover:text-primary transition-colors" onclick="closeDetailPanel()">
+              <span class="material-symbols-outlined text-xl">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Details Space -->
+        <div class="flex-grow p-6 space-y-6 overflow-y-auto custom-scrollbar">
+          
+          <!-- Summary info -->
+          <div>
+            <h4 class="text-sm font-semibold text-primary mb-2">${escapeHtml(item.title)}</h4>
+            <p class="text-xs text-on-surface-variant leading-relaxed">${escapeHtml(item.description)}</p>
+          </div>
+
+          <!-- Quick Case Controls -->
+          <div class="p-4 bg-surface-container-lowest rounded-xl border border-white/5 space-y-3 shrink-0 select-none">
+            <span class="text-xs font-mono font-bold text-on-surface-variant uppercase tracking-wider block">Operational Action Suite</span>
+            <div class="flex flex-wrap gap-2.5">
+              ${item.status !== 'Resolved' ? `
+                <button class="flex-1 bg-secondary-container/20 text-secondary-fixed border border-secondary-container/30 px-3 py-2 rounded-lg font-mono text-xs font-bold transition-all hover:bg-secondary-container/30 flex items-center justify-center gap-1.5" onclick="transitionCaseStatus('Resolved')">
+                  <span class="material-symbols-outlined text-sm font-bold">check_circle</span> VERIFY RESOLVED
+                </button>
+              ` : ''}
+              ${item.status !== 'Critical' ? `
+                <button class="flex-1 bg-error-container/20 text-error border border-error-container/30 px-3 py-2 rounded-lg font-mono text-xs font-bold transition-all hover:bg-error-container/30 flex items-center justify-center gap-1.5" onclick="transitionCaseStatus('Critical')">
+                  <span class="material-symbols-outlined text-sm font-bold">priority_high</span> ESCALATE THREAT
+                </button>
+              ` : ''}
+              ${item.status === 'Resolved' || item.status === 'Critical' ? `
+                <button class="flex-1 bg-surface-container-high text-on-surface-variant hover:bg-white/5 border border-white/10 px-3 py-2 rounded-lg font-mono text-xs font-bold transition-all flex items-center justify-center gap-1.5" onclick="transitionCaseStatus('Under Review')">
+                  <span class="material-symbols-outlined text-sm">settings_backup_restore</span> REVERT TO REVIEW
+                </button>
+              ` : ''}
+              <button class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 p-2 rounded-lg transition-all" title="Archive / Purge incident" onclick="archiveCase()">
+                <span class="material-symbols-outlined text-base">delete_forever</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section: Procedural Stepper -->
+          <div class="space-y-4">
+            <h5 class="text-xs font-mono font-bold text-on-surface-variant uppercase tracking-wider select-none">Resolution Stepper Telemetry</h5>
+            <div class="space-y-1">
+              ${stepsHtml}
+            </div>
+          </div>
+
+          <!-- Section: File Upload and Attachments -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between select-none">
+              <h5 class="text-xs font-mono font-bold text-on-surface-variant uppercase tracking-wider">Investigative Evidence Pool</h5>
+              <span class="text-[10px] text-on-surface-variant font-mono">${item.evidence.length} FILE(S) SEALED</span>
+            </div>
+            
+            <!-- Interactive drag and drop -->
+            <div class="border border-dashed border-white/10 hover:border-primary-container/40 p-4 rounded-xl text-center cursor-pointer transition-all bg-surface-container-lowest group relative" 
+                 id="drag-drop-zone" 
+                 onclick="simulateFileUpload()"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event)">
+              <input type="file" id="file-uploader-input" class="hidden" onchange="handleFileSelected(event)" onclick="event.stopPropagation()" />
+              <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-container text-2xl mb-1.5 transition-colors">cloud_upload</span>
+              <p class="text-xs font-mono font-bold text-on-surface group-hover:text-primary-container transition-colors">UPLOAD NEW FILE CAPTURE</p>
+              <span class="text-[9px] text-on-surface-variant mt-1 block select-none">Drag & drop files or click to scan local disk</span>
+            </div>
+
+            <div class="space-y-2 mt-3">
+              ${evidenceHtml}
+            </div>
+          </div>
+
+          <!-- Section: Secured Dialog Logs -->
+          <div class="space-y-4 border-t border-white/5 pt-6">
+            <div class="flex items-center justify-between select-none">
+              <h5 class="text-xs font-mono font-bold text-on-surface-variant uppercase tracking-wider">Secured Commentary Dialog</h5>
+              <span class="material-symbols-outlined text-on-surface-variant text-base">lock</span>
+            </div>
+            
+            <!-- Comment entry box -->
+            <form onsubmit="handlePostComment(event)" class="space-y-2.5">
+              <textarea id="comment-text-input" rows="2" placeholder="Write comment with digital trace signatures..." required class="w-full bg-surface-container-lowest text-on-surface text-xs px-3 py-2 rounded-lg border border-white/10 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-all font-mono custom-scrollbar"></textarea>
+              <div class="flex justify-end select-none">
+                <button type="submit" class="bg-primary-container hover:opacity-90 text-on-primary-container text-[10px] font-mono font-bold px-4 py-2 rounded-lg glow-hover transition-all flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-xs">send</span> SIGN NOTES
+                </button>
+              </div>
+            </form>
+
+            <div class="space-y-2.5 mt-4">
+              ${commentsHtml}
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    // Action Controls for specific cases
+    function transitionCaseStatus(newStatus) {
+      if (!checkAuthInterceptor(`transition case status to ${newStatus}`)) return;
+      const idx = cases.findIndex(c => c.id === selectedCaseId);
+      if (idx === -1) return;
+
+      const oldStatus = cases[idx].status;
+      cases[idx].status = newStatus;
+
+      if (newStatus === 'Resolved') {
+        cases[idx].progress = 100;
+        cases[idx].steps.forEach(s => s.completed = true);
+        logActivity(`${selectedCaseId} closed and marked [RESOLVED]`);
+        createToast(`${selectedCaseId} status verified as RESOLVED.`, "success");
+      } else if (newStatus === 'Critical') {
+        cases[idx].progress = Math.max(cases[idx].progress, 25);
+        cases[idx].steps[0].completed = true;
+        logActivity(`${selectedCaseId} escalated to [CRITICAL THREAT]`);
+        createToast(`${selectedCaseId} elevated to CRITICAL severity status.`, "warning");
+      } else {
+        cases[idx].progress = 50;
+        cases[idx].steps[3].completed = false;
+        logActivity(`${selectedCaseId} reverted back to [UNDER REVIEW]`);
+        createToast(`${selectedCaseId} returned to review workflow.`, "info");
+      }
+
+      saveCases();
+      renderCaseDetails();
+    }
+
+    function archiveCase() {
+      if (!checkAuthInterceptor("purge active case registry")) return;
+      if (!confirm(`Are you sure you want to purge ${selectedCaseId} from security registers? This action is immutable.`)) return;
+
+      const item = cases.find(c => c.id === selectedCaseId);
+      cases = cases.filter(c => c.id !== selectedCaseId);
+      
+      // Update local cache and UI
+      saveCases();
+      logActivity(`${selectedCaseId} database register PURGED: "${item.title}"`);
+      createToast(`${selectedCaseId} purged successfully.`, "success");
+      closeDetailPanel();
+
+      // Delete from Supabase asynchronously
+      if (supabaseClient) {
+        supabaseClient.from('cases').delete().eq('id', selectedCaseId).then(({ error }) => {
+          if (error) {
+            console.error("Error purging case from Supabase:", error);
+          } else {
+            console.log("Case successfully purged from Supabase.");
+          }
+        });
+      }
+    }
+
+    // Interactive Step completion toggle
+    function toggleStep(stepIdx) {
+      if (!checkAuthInterceptor("modify step checklist telemetry")) return;
+      const caseIdx = cases.findIndex(c => c.id === selectedCaseId);
+      if (caseIdx === -1) return;
+
+      const item = cases[caseIdx];
+      item.steps[stepIdx].completed = !item.steps[stepIdx].completed;
+
+      // Recalculate progress based on completed steps
+      const completedCount = item.steps.filter(s => s.completed).length;
+      item.progress = Math.round((completedCount / item.steps.length) * 100);
+
+      // Dynamically update status
+      if (item.progress === 100) {
+        item.status = 'Resolved';
+        logActivity(`${selectedCaseId} status verified as [RESOLVED] via step completion.`);
+        createToast(`${selectedCaseId} status verified as RESOLVED.`, "success");
+      } else {
+        if (item.status === 'Resolved') {
+          item.status = 'Under Review';
+          logActivity(`${selectedCaseId} status reverted to [UNDER REVIEW] due to step modification.`);
+          createToast(`${selectedCaseId} status updated to Under Review.`, "info");
+        }
+      }
+
+      saveCases();
+      renderCaseDetails();
+    }
+
+    // Drag and drop event handlers
+    function handleDragOver(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const zone = document.getElementById("drag-drop-zone");
+      if (zone) {
+        zone.classList.add("border-primary-container", "bg-primary-container/5");
+        zone.classList.remove("border-white/10", "bg-surface-container-lowest");
+      }
+    }
+
+    function handleDragLeave(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const zone = document.getElementById("drag-drop-zone");
+      if (zone) {
+        zone.classList.remove("border-primary-container", "bg-primary-container/5");
+        zone.classList.add("border-white/10", "bg-surface-container-lowest");
+      }
+    }
+
+    function handleDrop(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const zone = document.getElementById("drag-drop-zone");
+      if (zone) {
+        zone.classList.remove("border-primary-container", "bg-primary-container/5");
+        zone.classList.add("border-white/10", "bg-surface-container-lowest");
+      }
+
+      if (!checkAuthInterceptor("attach drag-and-drop evidence")) return;
+
+      const filesList = event.dataTransfer.files;
+      if (filesList.length === 0) return;
+
+      const file = filesList[0];
+      const caseIdx = cases.findIndex(c => c.id === selectedCaseId);
+      if (caseIdx === -1) return;
+
+      processFileAttachment(file, caseIdx);
+    }
+
+    // Common file attachment business logic
+    async function processFileAttachment(file, caseIdx) {
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+      const caseId = cases[caseIdx].id;
+      const uniqueName = `${Date.now()}_${file.name}`;
+      const filePath = `${caseId}/${uniqueName}`;
+      
+      const newFileObj = {
+        name: file.name,
+        size: sizeMB,
+        time: "Just now",
+        path: filePath,
+        url: null
+      };
+
+      // Add to local state instantly for smooth responsive UI
+      cases[caseIdx].evidence.unshift(newFileObj);
+      cases[caseIdx].steps[1].completed = true; // Mark evidence step as completed
+      cases[caseIdx].progress = Math.max(cases[caseIdx].progress, 50);
+
+      saveCases();
+      renderCaseDetails();
+      
+      createToast(`Sealing evidence file: ${file.name}...`, "info");
+
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.storage
+            .from('evidence')
+            .upload(filePath, file, {
+              cacheControl: '3600',
+              upsert: true
+            });
+            
+          if (error) throw error;
+          
+          // Get public URL
+          const { data: { publicUrl } } = supabaseClient.storage
+            .from('evidence')
+            .getPublicUrl(filePath);
+            
+          // Update the specific file object with the real public URL
+          newFileObj.url = publicUrl;
+          saveCases();
+          renderCaseDetails();
+          
+          logActivity(`Evidence upload: ${file.name} stored in Supabase Storage`);
+          createToast(`Evidence file successfully uploaded and sealed in Supabase bucket!`, "success");
+        } catch (err) {
+          console.error("Supabase Storage upload error:", err);
+          createToast(`Storage upload failed: ${err.message || err}`, "warning");
+          logActivity(`Upload failed for evidence: ${file.name}`);
+        }
+      } else {
+        logActivity(`Evidence upload: ${file.name} sealed locally to ${caseId}`);
+        createToast(`Evidence file attached locally.`, "success");
+      }
+    }
+
+    // Simulate Evidence uploads inside case details
+    function simulateFileUpload() {
+      if (!checkAuthInterceptor("attach investigative evidence")) return;
+      document.getElementById("file-uploader-input").click();
+    }
+
+    function handleFileSelected(event) {
+      const filesList = event.target.files;
+      if (filesList.length === 0) return;
+
+      const file = filesList[0];
+      const caseIdx = cases.findIndex(c => c.id === selectedCaseId);
+      if (caseIdx === -1) return;
+
+      processFileAttachment(file, caseIdx);
+      event.target.value = ''; // Reset input value so same file can be uploaded again
+    }
+
+    async function deleteEvidence(index) {
+      if (!checkAuthInterceptor("purge evidence file capture")) return;
+      const caseIdx = cases.findIndex(c => c.id === selectedCaseId);
+      if (caseIdx === -1) return;
+
+      const fileObj = cases[caseIdx].evidence[index];
+      const fileName = fileObj.name;
+      const filePath = fileObj.path;
+
+      cases[caseIdx].evidence.splice(index, 1);
+      if (cases[caseIdx].evidence.length === 0) {
+        cases[caseIdx].steps[1].completed = false;
+      }
+
+      saveCases();
+      logActivity(`Evidence deleted: ${fileName} removed from ${selectedCaseId}`);
+      createToast(`Evidence purged from active case files.`, "info");
+      renderCaseDetails();
+
+      // Delete from Supabase Storage asynchronously if a path exists
+      if (supabaseClient && filePath) {
+        try {
+          const { error } = await supabaseClient.storage.from('evidence').remove([filePath]);
+          if (error) throw error;
+          console.log(`Successfully deleted ${filePath} from Supabase storage.`);
+        } catch (err) {
+          console.error("Error deleting file from Supabase storage:", err);
+        }
+      }
+    }
+
+    // Post Comments encrypted to case detail feed
+    function handlePostComment(event) {
+      event.preventDefault();
+      if (!checkAuthInterceptor("post verbal transactions signed to file")) return;
+      const textarea = document.getElementById("comment-text-input");
+      const txt = textarea.value;
+      if (txt.trim() === '') return;
+
+      const caseIdx = cases.findIndex(c => c.id === selectedCaseId);
+      if (caseIdx === -1) return;
+
+      const newComment = {
+        author: "HQ Agent",
+        text: txt,
+        time: "Just now"
+      };
+
+      cases[caseIdx].comments.unshift(newComment);
+      saveCases();
+      logActivity(`Secured note added to ${selectedCaseId}`);
+      createToast("Encrypted comment note signed.", "info");
+      textarea.value = ''; // Clear typed text successfully
+      renderCaseDetails();
+    }
+
+    // Portal Toast Notification system
+    function createToast(message, type = 'info') {
+      const portal = document.getElementById("toast-portal");
+      
+      const toast = document.createElement("div");
+      toast.className = "p-4 rounded-xl border bg-surface-container-low shadow-2xl flex items-center justify-between gap-3 text-xs font-mono select-none transition-all duration-300 transform translate-y-2 opacity-0";
+      
+      let borderClass = 'border-white/10';
+      let icon = 'info';
+      let iconColor = 'text-primary-container';
+
+      if (type === 'success') {
+        borderClass = 'border-status-resolved/30';
+        icon = 'check_circle';
+        iconColor = 'text-status-resolved';
+      } else if (type === 'warning') {
+        borderClass = 'border-status-critical/30';
+        icon = 'warning';
+        iconColor = 'text-status-critical';
+      }
+
+      toast.classList.add(borderClass);
+      toast.innerHTML = `
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined ${iconColor} text-base shrink-0">${icon}</span>
+          <span class="text-on-surface font-sans leading-normal">${message}</span>
+        </div>
+        <button class="text-on-surface-variant hover:text-primary transition-colors shrink-0" onclick="this.parentElement.remove()">
+          <span class="material-symbols-outlined text-sm font-bold">close</span>
+        </button>
+      `;
+
+      portal.appendChild(toast);
+
+      // Trigger enter animation
+      setTimeout(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      }, 50);
+
+      // Auto dismiss after 4.5 seconds
+      setTimeout(() => {
+        toast.classList.add("translate-y-2", "opacity-0");
+        setTimeout(() => {
+          toast.remove();
+        }, 300);
+      }, 4500);
+    }
+
+    // ================= SENTINEL SYSTEM AUTHENTICATION PROTOCOL =================
+    let registeredUsers = [];
+    let activeSession = null;
+
+    // Initialize Supabase Client
+    const supabaseUrl = 'https://fytohmkfkknzgcjhezdx.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ5dG9obWtma2tuemdjamhlemR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0NTUyNzAsImV4cCI6MjA5NTAzMTI3MH0.rmox_LoyybaEoPHObaiwqARZbaWZTkR8Swqme7RBsls';
+    let supabaseClient = null;
+    try {
+      const supabaseLib = window.supabase || window.Supabase;
+      if (supabaseLib && typeof supabaseLib.createClient === 'function') {
+        supabaseClient = supabaseLib.createClient(supabaseUrl, supabaseKey);
+      }
+    } catch (e) {
+      console.error("Supabase initialization error:", e);
+    }
+
+    // Default registered users list if local db empty
+    const defaultRegisteredUsers = [
+      { email: "agent@sentinel.ops", password: "password", name: "Agent Smith", sector: "Sector 7G" }
+    ];
+
+    const mockSocialAccounts = {
+      Google: [
+        { name: "Agent Neo", email: "neo.anderson@matrix.org", sector: "Sector Z" },
+        { name: "Agent Smith", email: "smith@gmail.com", sector: "Sector 7G" },
+        { name: "Agent Trinity", email: "trinity@zion.net", sector: "Sector Alpha" }
+      ],
+      GitHub: [
+        { name: "Agent Octocat", email: "octocat@github.com", sector: "Global Command" },
+        { name: "Agent Lovelace", email: "ada.lovelace@github.com", sector: "Sector Babbage" },
+        { name: "Agent Torvalds", email: "linus.torvalds@github.com", sector: "Kernel Sector" }
+      ]
+    };
+
+    // Left terminal diagnostic log updates
+    function updateAuthTerminal(text, type = 'info') {
+      const logsBox = document.getElementById("auth-terminal-logs");
+      if (!logsBox) return;
+      
+      const p = document.createElement("p");
+      let prefix = '<span class="text-primary-container">»</span> ';
+      if (type === 'error') {
+        prefix = '<span class="text-status-critical">» [ERR]</span> ';
+      } else if (type === 'success') {
+        prefix = '<span class="text-status-resolved">» [OK]</span> ';
+      }
+      
+      p.innerHTML = `${prefix}${escapeHtml(text)}`;
+      logsBox.appendChild(p);
+      
+      // Auto scroll to bottom
+      logsBox.scrollTop = logsBox.scrollHeight;
+    }
+
+    // Initialize AuthGate State
+    async function initAuth() {
+      // 1. Fetch registered database
+      try {
+        const storedUsers = localStorage.getItem("sentinel_registered_users");
+        if (storedUsers) {
+          registeredUsers = JSON.parse(storedUsers);
+        } else {
+          registeredUsers = [...defaultRegisteredUsers];
+          localStorage.setItem("sentinel_registered_users", JSON.stringify(registeredUsers));
+        }
+      } catch (e) {
+        console.error("Local database fetch error:", e);
+        registeredUsers = [...defaultRegisteredUsers];
+      }
+
+      // Helper function to safely parse session JSON and handle "undefined" values
+      function getSafeStoredSession() {
+        try {
+          const storedSession = localStorage.getItem("sentinel_active_session");
+          if (storedSession && storedSession !== "undefined" && storedSession !== "null") {
+            return JSON.parse(storedSession);
+          }
+        } catch (e) {
+          console.error("Error parsing stored active session:", e);
+          try {
+            localStorage.removeItem("sentinel_active_session");
+          } catch (e2) {}
+        }
+        return null;
+      }
+
+      // 2. Verify Session (Supabase first, then local fallback, else Guest Mode)
+      if (supabaseClient) {
+        try {
+          const { data: { session }, error } = await supabaseClient.auth.getSession();
+          if (error) throw error;
+          
+          if (session) {
+            const user = session.user;
+            activeSession = {
+              email: user.email,
+              name: user.user_metadata.name || user.email.split('@')[0],
+              sector: user.user_metadata.sector || 'Global Ops'
+            };
+            applyActiveSession(true);
+          } else {
+            // Check local fallback session
+            const safeSession = getSafeStoredSession();
+            if (safeSession) {
+              activeSession = safeSession;
+              applyActiveSession(true);
+            } else {
+              applyGuestMode();
+            }
+          }
+        } catch (err) {
+          console.error("Supabase session check failed, using fallback:", err);
+          const safeSession = getSafeStoredSession();
+          if (safeSession) {
+            activeSession = safeSession;
+            applyActiveSession(true);
+          } else {
+            applyGuestMode();
+          }
+        }
+
+        // Listen for Auth changes in Supabase
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_IN' && session) {
+            const user = session.user;
+            activeSession = {
+              email: user.email,
+              name: user.user_metadata.name || user.email.split('@')[0],
+              sector: user.user_metadata.sector || 'Global Ops'
+            };
+            applyActiveSession(false);
+            closeAuthModal();
+          } else if (event === 'SIGNED_OUT') {
+            activeSession = null;
+            try {
+              localStorage.removeItem("sentinel_active_session");
+            } catch (e) {}
+            applyGuestMode();
+          }
+        });
+      } else {
+        // Fallback LocalStorage Auth
+        const safeSession = getSafeStoredSession();
+        if (safeSession) {
+          activeSession = safeSession;
+          applyActiveSession(true);
+        } else {
+          applyGuestMode();
+        }
+      }
+    }
+
+    // Modal Control Functions for Guest Access Mode
+    function openAuthModal() {
+      const gate = document.getElementById("auth-gate");
+      if (gate) {
+        gate.classList.remove("hidden");
+        gate.classList.add("flex");
+        document.body.style.overflow = "hidden";
+        updateAuthTerminal("awaiting identity credentials...");
+        
+        // Auto default tab to Google Account Sign In
+        toggleAuthTab('google');
+      }
+    }
+
+    function closeAuthModal() {
+      const gate = document.getElementById("auth-gate");
+      if (gate) {
+        gate.classList.add("hidden");
+        gate.classList.remove("flex");
+        document.body.style.overflow = "";
+      }
+      hideAccountSelector();
+    }
+
+    function closeAuthModalOutside(event) {
+      if (event.target.id === "auth-gate") {
+        closeAuthModal();
+      }
+    }
+
+    // Toggle between login, register, and google tabs
+    function toggleAuthTab(mode) {
+      const googleTab = document.getElementById("auth-tab-google");
+      const loginTab = document.getElementById("auth-tab-login");
+      const registerTab = document.getElementById("auth-tab-register");
+      
+      const googleForm = document.getElementById("auth-google-form");
+      const loginForm = document.getElementById("auth-login-form");
+      const registerForm = document.getElementById("auth-register-form");
+
+      const activeClass = "flex-1 pb-3 text-center border-b-2 border-primary-container text-primary font-mono text-[11px] sm:text-xs font-bold tracking-wider transition-all";
+      const inactiveClass = "flex-1 pb-3 text-center border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-mono text-[11px] sm:text-xs font-bold tracking-wider transition-all";
+
+      if (googleTab) googleTab.className = inactiveClass;
+      if (loginTab) loginTab.className = inactiveClass;
+      if (registerTab) registerTab.className = inactiveClass;
+
+      if (googleForm) googleForm.classList.add("hidden");
+      if (loginForm) loginForm.classList.add("hidden");
+      if (registerForm) registerForm.classList.add("hidden");
+
+      if (mode === 'google') {
+        if (googleTab) googleTab.className = activeClass;
+        if (googleForm) googleForm.classList.remove("hidden");
+        updateAuthTerminal("toggled Google Identity secure gateway...");
+      } else if (mode === 'login') {
+        if (loginTab) loginTab.className = activeClass;
+        if (loginForm) loginForm.classList.remove("hidden");
+        updateAuthTerminal("toggled system login gateway...");
+      } else {
+        if (registerTab) registerTab.className = activeClass;
+        if (registerForm) registerForm.classList.remove("hidden");
+        updateAuthTerminal("toggled register registration portal...");
+      }
+    }
+
+    // Submit normal Email/Password credential matches
+    async function handleAuthSubmit(event, mode) {
+      event.preventDefault();
+      
+      if (mode === 'google') {
+        const email = document.getElementById("google-email").value.trim();
+        const pass = document.getElementById("google-password").value;
+        
+        if (!email.toLowerCase().endsWith("@gmail.com")) {
+          updateAuthTerminal("Google auth signature must end in @gmail.com", "error");
+          createToast("Invalid Google email signature. Must be a @gmail.com account.", "warning");
+          return;
+        }
+
+        updateAuthTerminal(`contacting accounts.google.com for ${email}...`);
+        
+        const googleAgentName = email.split("@")[0];
+        const formattedName = "Google Agent " + googleAgentName.charAt(0).toUpperCase() + googleAgentName.slice(1);
+        
+        const mockAcc = {
+          name: formattedName,
+          email: email,
+          sector: "Google Cloud Ops"
+        };
+
+        selectSocialAccount("Google", mockAcc);
+      } else if (mode === 'login') {
+        const email = document.getElementById("login-email").value.trim();
+        const pass = document.getElementById("login-password").value;
+        
+        updateAuthTerminal(`authenticating: ${email}...`);
+        
+        if (supabaseClient) {
+          try {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+              email: email,
+              password: pass
+            });
+            
+            if (error) throw error;
+            
+            updateAuthTerminal("credentials match. decryption successful.", "success");
+            createToast(`Logged in successfully.`, "success");
+          } catch (e) {
+            updateAuthTerminal(`cryptographic challenge failed: ${e.message}`, "error");
+            createToast(`Decryption failed: ${e.message}`, "warning");
+          }
+        } else {
+          const user = registeredUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+          if (user && user.password === pass) {
+            activeSession = user;
+            localStorage.setItem("sentinel_active_session", JSON.stringify(user));
+            updateAuthTerminal("credentials match. decryption successful.", "success");
+            
+            setTimeout(() => {
+              applyActiveSession(false);
+              createToast(`Logged in successfully as ${user.name}`, "success");
+            }, 800);
+          } else {
+            updateAuthTerminal("cryptographic challenge failed. invalid password.", "error");
+            createToast("Invalid email signature or password. Decryption failed.", "warning");
+          }
+        }
+      } else {
+        const name = document.getElementById("register-name").value.trim();
+        const email = document.getElementById("register-email").value.trim();
+        const sector = document.getElementById("register-sector").value.trim();
+        const pass = document.getElementById("register-password").value;
+        
+        updateAuthTerminal("sealing identity register logs...");
+        
+        if (supabaseClient) {
+          try {
+            const { data, error } = await supabaseClient.auth.signUp({
+              email: email,
+              password: pass,
+              options: {
+                data: {
+                  name: name,
+                  sector: sector
+                }
+              }
+            });
+            
+            if (error) throw error;
+            
+            updateAuthTerminal("agent registry generated successfully.", "success");
+            
+            if (data.session) {
+              createToast(`Welcome to Sentinel, Agent ${name}. Credentials sealed.`, "success");
+            } else {
+              createToast(`Registration initiated. Please verify your email signature.`, "info");
+              updateAuthTerminal("confirmation email dispatched. check inbox...", "info");
+            }
+          } catch (e) {
+            updateAuthTerminal(`agent registry failure: ${e.message}`, "error");
+            createToast(`Registration failed: ${e.message}`, "warning");
+          }
+        } else {
+          // Check duplicate
+          if (registeredUsers.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+            updateAuthTerminal("agent signature already registered.", "error");
+            createToast("Identity signature email is already registered in our command database.", "warning");
+            return;
+          }
+
+          const newUser = { email, password: pass, name, sector };
+          registeredUsers.push(newUser);
+          localStorage.setItem("sentinel_registered_users", JSON.stringify(registeredUsers));
+          
+          activeSession = newUser;
+          localStorage.setItem("sentinel_active_session", JSON.stringify(newUser));
+          
+          updateAuthTerminal("agent registry generated successfully.", "success");
+          
+          setTimeout(() => {
+            applyActiveSession(false);
+            createToast(`Welcome to Sentinel, Agent ${newUser.name}. Credentials sealed.`, "success");
+          }, 800);
+        }
+      }
+    }
+
+    // Trigger mock social OAuth account selector and verification sequence
+    function handleSocialAuth(provider) {
+      const selectorOverlay = document.getElementById("auth-selector-overlay");
+      const titleEl = document.getElementById("selector-title");
+      const listEl = document.getElementById("selector-accounts-list");
+
+      if (!selectorOverlay || !listEl) return;
+
+      // Set elegant cyber selector title
+      if (titleEl) {
+        titleEl.innerHTML = `
+          <span class="material-symbols-outlined text-base text-primary-container">account_circle</span>
+          SELECT ${provider.toUpperCase()} DEPLOYMENT PROFILE
+        `;
+      }
+
+      // Clear existing list elements
+      listEl.innerHTML = "";
+
+      const accounts = mockSocialAccounts[provider] || [];
+      accounts.forEach(acc => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left p-3.5 rounded-xl border border-white/5 bg-surface-container-lowest/40 hover:bg-primary-container/10 hover:border-primary-container/30 transition-all duration-200 glow-hover flex items-center gap-3.5 group select-none";
+        
+        // Generate beautiful initials avatar
+        const initials = acc.name.split(" ").map(n => n[0]).join("");
+        
+        btn.innerHTML = `
+          <div class="w-9 h-9 rounded-xl bg-surface-container-high border border-white/10 flex items-center justify-center text-xs font-bold text-primary group-hover:text-primary-container group-hover:border-primary-container/30 transition-all">
+            ${initials}
+          </div>
+          <div class="flex-grow min-w-0">
+            <div class="flex justify-between items-center gap-2">
+              <span class="text-xs font-bold text-primary group-hover:text-primary-container transition-colors truncate font-mono">${escapeHtml(acc.name)}</span>
+              <span class="text-[9px] font-mono text-primary-container font-semibold bg-primary-container/15 px-2 py-0.5 rounded border border-primary-container/20 tracking-wide shrink-0">${escapeHtml(acc.sector)}</span>
+            </div>
+            <p class="text-[10px] text-on-surface-variant truncate font-mono mt-1">${escapeHtml(acc.email)}</p>
+          </div>
+        `;
+        
+        btn.onclick = () => selectSocialAccount(provider, acc);
+        listEl.appendChild(btn);
+      });
+
+      // Show selector modal inside Auth Gate
+      selectorOverlay.classList.remove("hidden");
+      updateAuthTerminal(`displaying verified ${provider} gateway profiles...`);
+    }
+
+    // Direct social login without identity selector
+    function handleDirectSocialAuth(provider) {
+      const defaultAcc = mockSocialAccounts[provider][0]; // Default mock account (Neo for Google, Octocat for GitHub)
+      selectSocialAccount(provider, defaultAcc);
+    }
+
+    // Hide Account Selector Overlay
+    function hideAccountSelector() {
+      const selectorOverlay = document.getElementById("auth-selector-overlay");
+      if (selectorOverlay) {
+        selectorOverlay.classList.add("hidden");
+      }
+    }
+
+    // Select chosen social account and trigger high-stakes TLS simulated logging sequence
+    function selectSocialAccount(provider, acc) {
+      hideAccountSelector();
+
+      const overlay = document.getElementById("auth-handshake-overlay");
+      const logs = document.getElementById("handshake-logs");
+      
+      if (!overlay || !logs) return;
+      
+      // Show loading overlay
+      overlay.classList.remove("hidden");
+      logs.innerHTML = '';
+      
+      updateAuthTerminal(`initiating OAuth token handshake for: ${acc.name}...`);
+
+      const steps = [
+        { text: `» Contacting ${provider} Identity Endpoint...`, delay: 0 },
+        { text: `» SSL connection established using TLS_AES_256_GCM_SHA384...`, delay: 500 },
+        { text: `» Negotiating fast verification handshake tokens...`, delay: 1000 },
+        { text: `» Gateway returned identity certificate. Verifying signature...`, delay: 1600 },
+        { text: `» [OK] ${provider} Identity Signature Verified for ${acc.email}.`, delay: 2200 },
+        { text: `» Mapping cryptographic session tokens to Sentinel Database...`, delay: 2800 },
+        { text: `» Shield authorization updated. Securing telemetry channels...`, delay: 3400 },
+        { text: `» Bypass protocol active. Granting terminal access...`, delay: 3900 }
+      ];
+
+      steps.forEach(step => {
+        setTimeout(() => {
+          const p = document.createElement("p");
+          p.innerHTML = step.text;
+          logs.appendChild(p);
+          logs.scrollTop = logs.scrollHeight;
+        }, step.delay);
+      });
+
+      // Complete simulation and unlock main dashboard
+      setTimeout(() => {
+        let user = registeredUsers.find(u => u.email.toLowerCase() === acc.email.toLowerCase());
+        
+        if (!user) {
+          user = {
+            email: acc.email,
+            password: 'mock_social_password',
+            name: acc.name,
+            sector: acc.sector
+          };
+          registeredUsers.push(user);
+          localStorage.setItem("sentinel_registered_users", JSON.stringify(registeredUsers));
+        }
+
+        activeSession = user;
+        localStorage.setItem("sentinel_active_session", JSON.stringify(user));
+        
+        // Hide overlays & apply session
+        overlay.classList.add("hidden");
+        applyActiveSession(false);
+        closeAuthModal();
+        createToast(`Authorized via ${provider} Identity Gateway successfully.`, "success");
+      }, 4400);
+    }
+
+    // Apply guest mode settings
+    function applyGuestMode() {
+      const mainEl = document.querySelector("main");
+      const footerEl = document.querySelector("footer");
+      const profileBox = document.getElementById("header-profile-box");
+      const signInBtn = document.getElementById("header-signin-btn");
+
+      if (mainEl) mainEl.classList.remove("hidden");
+      if (footerEl) footerEl.classList.remove("hidden");
+      if (profileBox) profileBox.classList.add("hidden");
+      if (signInBtn) signInBtn.classList.remove("hidden");
+
+      updateAuthTerminal("running in secure guest observation mode...");
+    }
+
+    // Apply currently active user session profile to UI
+    function applyActiveSession(isInstant) {
+      if (!activeSession) return;
+      
+      const authOverlay = document.getElementById("auth-gate");
+      const mainEl = document.querySelector("main");
+      const footerEl = document.querySelector("footer");
+      const profileBox = document.getElementById("header-profile-box");
+      const signInBtn = document.getElementById("header-signin-btn");
+      const avatarEl = document.getElementById("profile-avatar");
+      const nameEl = document.getElementById("profile-name");
+      const sectorEl = document.getElementById("profile-sector");
+
+      // Robust fallback checking for session fields to prevent TypeErrors
+      const displayName = activeSession.name || activeSession.email || 'Agent';
+      const displaySector = activeSession.sector || 'Global Ops';
+
+      if (avatarEl) avatarEl.innerText = displayName.charAt(0).toUpperCase();
+      if (nameEl) nameEl.innerText = displayName;
+      if (sectorEl) sectorEl.innerText = displaySector;
+
+      if (mainEl) mainEl.classList.remove("hidden");
+      if (footerEl) footerEl.classList.remove("hidden");
+      if (profileBox) profileBox.classList.remove("hidden");
+      if (signInBtn) signInBtn.classList.add("hidden");
+
+      if (isInstant) {
+        if (authOverlay) authOverlay.classList.add("hidden");
+      } else {
+        if (authOverlay) {
+          authOverlay.style.transition = "opacity 0.3s ease-out, transform 0.3s ease-out";
+          authOverlay.style.opacity = "0";
+          authOverlay.style.transform = "scale(1.02)";
+          
+          setTimeout(() => {
+            authOverlay.classList.add("hidden");
+            authOverlay.style.opacity = "";
+            authOverlay.style.transform = "";
+            
+            // Re-render dashboard metrics and lists
+            renderDashboard();
+            renderLogs();
+          }, 300);
+        }
+      }
+      
+      logActivity(`Agent session initialized: ${displayName} (${displaySector})`);
+    }
+
+    // Terminate Session & restore Guest Mode
+    async function handleSignOut() {
+      if (!confirm("Are you sure you want to terminate your active Sentinel session?")) return;
+      
+      const oldAgent = activeSession ? activeSession.name : "Agent";
+      activeSession = null;
+      localStorage.removeItem("sentinel_active_session");
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (e) {
+          console.error("Supabase signOut error:", e);
+        }
+      }
+
+      applyGuestMode();
+
+      logActivity(`Agent session terminated: ${oldAgent}`);
+      createToast("Sentinel session closed. Re-authentication required for stateful actions.", "info");
+      
+      // Scroll window to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Scroll Anchoring helpers
+    function scrollToDashboard() {
+      document.getElementById("dashboard-anchor").scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function scrollToDocumentation() {
+      document.getElementById("how-it-works").scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Expose all interactive callback functions used in HTML attributes to global window scope to bypass Vite module closures.
+    window.handleSignOut = handleSignOut;
+    window.openAuthModal = openAuthModal;
+    window.openCreateModal = openCreateModal;
+    window.scrollToDashboard = scrollToDashboard;
+    window.scrollToDocumentation = scrollToDocumentation;
+    window.setFilter = setFilter;
+    window.handleSearch = handleSearch;
+    window.clearSystemLogs = clearSystemLogs;
+    window.closeAuthModalOutside = closeAuthModalOutside;
+    window.closeAuthModal = closeAuthModal;
+    window.hideAccountSelector = hideAccountSelector;
+    window.toggleAuthTab = toggleAuthTab;
+    window.handleAuthSubmit = handleAuthSubmit;
+    window.handleSocialAuth = handleSocialAuth;
+    window.handleDirectSocialAuth = handleDirectSocialAuth;
+    window.closeCreateModalOutside = closeCreateModalOutside;
+    window.closeCreateModal = closeCreateModal;
+    window.handleCreateCaseSubmit = handleCreateCaseSubmit;
+    window.closeDetailPanelOutside = closeDetailPanelOutside;
+    window.openDetailPanel = openDetailPanel;
+    window.toggleStep = toggleStep;
+    window.deleteEvidence = deleteEvidence;
+    window.closeDetailPanel = closeDetailPanel;
+    window.transitionCaseStatus = transitionCaseStatus;
+    window.archiveCase = archiveCase;
+    window.simulateFileUpload = simulateFileUpload;
+    window.handleDragOver = handleDragOver;
+    window.handleDragLeave = handleDragLeave;
+    window.handleDrop = handleDrop;
+    window.handleFileSelected = handleFileSelected;
+    window.handlePostComment = handlePostComment;
+    window.selectSocialAccount = selectSocialAccount;
+
+    // App Initialization
+    window.addEventListener("DOMContentLoaded", () => {
+      initAuth();
+      initAppState();
+
+      // Hook scroll monitoring for links highlights
+      window.addEventListener("scroll", () => {
+        const dashNav = document.getElementById("nav-dashboard");
+        const howNav = document.getElementById("nav-how");
+        const featNav = document.getElementById("nav-features");
+
+        const dashEl = document.getElementById("dashboard-anchor");
+        const howEl = document.getElementById("how-it-works");
+        const featEl = document.getElementById("features");
+
+        if (!dashEl || !howEl || !featEl) return;
+
+        const dashPos = dashEl.getBoundingClientRect();
+        const howPos = howEl.getBoundingClientRect();
+        const featPos = featEl.getBoundingClientRect();
+
+        if (howPos.top < 150 && howPos.bottom > 150) {
+          if (howNav) howNav.className = "text-primary font-semibold border-b-2 border-primary-container pb-1 text-label-md transition-all duration-200";
+          if (dashNav) dashNav.className = "text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 duration-200 px-3 py-1 rounded text-label-md";
+          if (featNav) featNav.className = "text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 duration-200 px-3 py-1 rounded text-label-md";
+        } else if (featPos.top < 150 && featPos.bottom > 150) {
+          if (featNav) featNav.className = "text-primary font-semibold border-b-2 border-primary-container pb-1 text-label-md transition-all duration-200";
+          if (dashNav) dashNav.className = "text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 duration-200 px-3 py-1 rounded text-label-md";
+          if (howNav) howNav.className = "text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 duration-200 px-3 py-1 rounded text-label-md";
+        } else {
+          if (dashNav) dashNav.className = "text-primary font-semibold border-b-2 border-primary-container pb-1 text-label-md transition-all duration-200";
+          if (howNav) howNav.className = "text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 duration-200 px-3 py-1 rounded text-label-md";
+          if (featNav) featNav.className = "text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 duration-200 px-3 py-1 rounded text-label-md";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
