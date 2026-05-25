@@ -2082,8 +2082,40 @@
       }
     }
 
-    // Trigger mock social OAuth account selector and verification sequence
-    function handleSocialAuth(provider) {
+    // Trigger real OAuth via Supabase, or fallback to mock account selector
+    async function handleSocialAuth(provider) {
+      // Map provider names to Supabase OAuth provider identifiers
+      const providerMap = {
+        'Google': 'google',
+        'GitHub': 'github'
+      };
+      const supabaseProvider = providerMap[provider];
+
+      // If Supabase client is available, use real OAuth flow
+      if (supabaseClient && supabaseProvider) {
+        try {
+          updateAuthTerminal(`initiating ${provider} OAuth gateway...`);
+          const { data, error } = await supabaseClient.auth.signInWithOAuth({
+            provider: supabaseProvider,
+            options: {
+              redirectTo: window.location.origin + window.location.pathname
+            }
+          });
+
+          if (error) throw error;
+
+          // The browser will redirect to the OAuth provider's consent/account picker screen.
+          // After the user selects an account, Supabase redirects back and the
+          // onAuthStateChange listener (in initAuth) handles the session.
+          return;
+        } catch (err) {
+          console.error(`${provider} OAuth error:`, err);
+          createToast(`${provider} OAuth failed: ${err.message}. Falling back to mock selector.`, "warning");
+          // Fall through to mock selector below
+        }
+      }
+
+      // Fallback: show mock account selector when Supabase is unavailable
       const selectorOverlay = document.getElementById("auth-selector-overlay");
       const titleEl = document.getElementById("selector-title");
       const listEl = document.getElementById("selector-accounts-list");
